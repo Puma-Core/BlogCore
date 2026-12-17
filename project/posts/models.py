@@ -17,7 +17,7 @@ class Post(models.Model):
         on_delete=models.CASCADE,
         related_name="posts",
     )
-    draft = models.BooleanField(default=True)
+    draft = models.BooleanField(default=False)
     objects = PostQuerySet.as_manager()
 
     class Meta:
