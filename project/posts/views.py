@@ -12,9 +12,6 @@ from posts.serializers import PostDetailSerializer, PostListSerializer
 from profiles.models import PublicProfile
 
 
-_TRUTHY_VALUES = {"1", "true", "yes", "on"}
-
-
 @extend_schema(exclude=settings.ENVIRONMENT == 'production')
 class PublicProfilePostViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = (AllowAny,)
@@ -30,22 +27,12 @@ class PublicProfilePostViewSet(viewsets.ReadOnlyModelViewSet):
             PostQuerySet,
             Post.objects.filter(
                 author=author,
-                draft=self._requests_drafts(author),
+                draft=Fase,
             ).select_related("author"),
         )
         if self.action == "list":
             return queryset.with_content_preview().order_by("pk")
         return queryset
-
-    def _requests_drafts(self, author: PublicProfile) -> bool:
-        requested = self.request.query_params.get("draft", "")
-        if str(requested).lower() not in _TRUTHY_VALUES:
-            return False
-        user = self.request.user
-        return bool(
-            getattr(user, "is_authenticated", False)
-            and getattr(user, "id", None) == author.user_id
-        )
 
     def get_serializer_class(self):
         if self.action == "list":
