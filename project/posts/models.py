@@ -1,3 +1,4 @@
+
 from typing import Any
 
 from django.db import models
@@ -12,13 +13,12 @@ class Post(models.Model):
     unique_name = models.SlugField(max_length=200, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-
     author = models.ForeignKey(
         "profiles.PublicProfile",
         on_delete=models.CASCADE,
         related_name="posts",
     )
-
+    draft = models.BooleanField()
     objects = PostQuerySet.as_manager()
 
     class Meta:
