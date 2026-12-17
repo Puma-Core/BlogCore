@@ -1,6 +1,6 @@
 import pytest
 from django.urls import Resolver404, resolve
-from rest_framework.test import APIRequestFactory
+from rest_framework.test import APIRequestFactory, force_authenticate
 
 from posts.models import Post
 from posts.views import PublicProfilePostViewSet
@@ -36,9 +36,19 @@ def test_anonymous_get_lists_only_the_requested_author_posts(
         user_username="grace-user",
         public_username="grace",
     )
-    post = Post(title="Analytical Engine", content="a" * 300, author=author)
+    post = Post(
+        title="Analytical Engine",
+        content="a" * 300,
+        author=author,
+        draft=False,
+    )
     post.save()
-    Post(title="Compiler", content="Private to Grace", author=other_author).save()
+    Post(
+        title="Compiler",
+        content="Private to Grace",
+        author=other_author,
+        draft=False,
+    ).save()
 
     response = list_view(
         APIRequestFactory().get("/api/authors/ada/posts/"), public_username="ada"
@@ -69,7 +79,12 @@ def test_anonymous_get_returns_a_post_scoped_to_its_author(
         first_name="Ada",
         last_name="Lovelace",
     )
-    post = Post(title="Analytical Engine", content="Complete article", author=author)
+    post = Post(
+        title="Analytical Engine",
+        content="Complete article",
+        author=author,
+        draft=False,
+    )
     post.save()
 
     response = detail_view(
@@ -88,6 +103,120 @@ def test_anonymous_get_returns_a_post_scoped_to_its_author(
         "public_username": "ada",
         "author_full_name": "Ada Lovelace",
     }
+
+
+@pytest.mark.django_db
+def test_anonymous_get_excludes_draft_posts_from_list_and_detail(
+    public_profile_factory, user_factory
+) -> None:
+    author = create_persisted_profile(
+        public_profile_factory,
+        user_factory,
+        user_username="ada-user",
+        public_username="ada",
+    )
+    Post(
+        title="Published Post",
+        content="Visible to everyone",
+        author=author,
+        draft=False,
+    ).save()
+    Post(
+        title="Draft Post",
+        content="Not ready yet",
+        author=author,
+        draft=True,
+    ).save()
+
+    list_response = list_view(
+        APIRequestFactory().get("/api/authors/ada/posts/"), public_username="ada"
+    )
+    detail_response = detail_view(
+        APIRequestFactory().get("/api/authors/ada/posts/draft-post/"),
+        public_username="ada",
+        unique_name="draft-post",
+    )
+
+    assert list_response.status_code == 200
+    assert list_response.data["count"] == 1
+    assert list_response.data["results"][0]["unique_name"] == "published-post"
+    assert detail_response.status_code == 404
+
+
+@pytest.mark.django_db
+def test_draft_query_parameter_does_not_expose_drafts_to_anonymous_consumer(
+    public_profile_factory, user_factory
+) -> None:
+    author = create_persisted_profile(
+        public_profile_factory,
+        user_factory,
+        user_username="ada-user",
+        public_username="ada",
+    )
+    Post(
+        title="Published Post",
+        content="Visible to everyone",
+        author=author,
+        draft=False,
+    ).save()
+    Post(
+        title="Draft Post",
+        content="Not ready yet",
+        author=author,
+        draft=True,
+    ).save()
+
+    list_response = list_view(
+        APIRequestFactory().get("/api/authors/ada/posts/?draft=true"),
+        public_username="ada",
+    )
+
+    assert list_response.status_code == 200
+    assert list_response.data["count"] == 1
+    assert list_response.data["results"][0]["unique_name"] == "published-post"
+
+
+@pytest.mark.django_db
+def test_draft_query_parameter_does_not_expose_drafts_even_to_the_author(
+    public_profile_factory, user_factory
+) -> None:
+    author = create_persisted_profile(
+        public_profile_factory,
+        user_factory,
+        user_username="ada-user",
+        public_username="ada",
+    )
+    Post(
+        title="Published Post",
+        content="Visible to everyone",
+        author=author,
+        draft=False,
+    ).save()
+    Post(
+        title="Draft Post",
+        content="Not ready yet",
+        author=author,
+        draft=True,
+    ).save()
+
+    list_request = APIRequestFactory().get("/api/authors/ada/posts/?draft=true")
+    force_authenticate(list_request, user=author.user)
+    list_response = list_view(list_request, public_username="ada")
+
+    detail_request = APIRequestFactory().get(
+        "/api/authors/ada/posts/draft-post/?draft=true"
+    )
+    force_authenticate(detail_request, user=author.user)
+    detail_response = detail_view(
+        detail_request,
+        public_username="ada",
+        unique_name="draft-post",
+    )
+
+    assert list_response.status_code == 200
+    assert list_response.data["count"] == 1
+    assert list_response.data["results"][0]["unique_name"] == "published-post"
+    assert detail_response.status_code == 404
 
 
 @pytest.mark.django_db
@@ -137,7 +266,12 @@ def test_post_slug_under_a_different_author_returns_not_found(
         user_username="grace-user",
         public_username="grace",
     )
-    Post(title="Analytical Engine", content="Grace's post", author=other_author).save()
+    Post(
+        title="Analytical Engine",
+        content="Grace's post",
+        author=other_author,
+        draft=False,
+    ).save()
 
     response = detail_view(
         APIRequestFactory().get("/api/authors/ada/posts/analytical-engine/"),
@@ -169,7 +303,12 @@ def test_public_post_endpoints_reject_writes_without_mutating_data(
         user_username="ada-user",
         public_username="ada",
     )
-    Post(title="Analytical Engine", content="Original", author=author).save()
+    Post(
+        title="Analytical Engine",
+        content="Original",
+        author=author,
+        draft=False,
+    ).save()
     post_count = Post.objects.count()
 
     response = view(APIRequestFactory().post(path, {"title": "New"}), **kwargs)

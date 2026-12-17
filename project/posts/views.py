@@ -1,14 +1,15 @@
-from django.conf import settings
-from posts.query_set import PostQuerySet
-from django.shortcuts import get_object_or_404
-from rest_framework import viewsets
-from rest_framework.permissions import AllowAny
 from typing import cast
 
+from django.conf import settings
+from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema
+from rest_framework import viewsets
+from rest_framework.permissions import AllowAny
+
 from posts.models import Post
+from posts.query_set import PostQuerySet
 from posts.serializers import PostDetailSerializer, PostListSerializer
 from profiles.models import PublicProfile
-from drf_spectacular.utils import extend_schema
 
 
 @extend_schema(exclude=settings.ENVIRONMENT == 'production')
@@ -24,7 +25,10 @@ class PublicProfilePostViewSet(viewsets.ReadOnlyModelViewSet):
         )
         queryset = cast(
             PostQuerySet,
-            Post.objects.filter(author=author).select_related("author"),
+            Post.objects.filter(
+                author=author,
+                draft=False,
+            ).select_related("author"),
         )
         if self.action == "list":
             return queryset.with_content_preview().order_by("pk")

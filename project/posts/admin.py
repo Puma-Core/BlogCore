@@ -9,3 +9,5 @@ class PostAdmin(admin.ModelAdmin):
     form = PostForm
     list_display = ("title", "author", "created_at")
     list_select_related = ("author",)
+    list_filter = ("draft",)
+    

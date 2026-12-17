@@ -29,6 +29,10 @@ def test_admin_uses_the_vditor_post_form(post_admin) -> None:
     assert post_admin.form is PostForm
 
 
+def test_admin_filters_posts_by_draft(post_admin) -> None:
+    assert post_admin.list_filter == ("draft",)
+
+
 def test_admin_form_uses_public_profiles_for_authors(post_admin) -> None:
     form = post_admin.get_form(request=None)
 

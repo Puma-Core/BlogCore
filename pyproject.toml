@@ -27,6 +27,7 @@ dev = [
     "drf-spectacular>=0.30.0",
     "django-stubs>=6.1.0",
     "ty>=0.0.80",
+    "python-lsp-server>=1.15.0",
 ]
 develop = [
     "pylance>=10.0.0",
