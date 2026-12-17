@@ -144,7 +144,7 @@ def test_anonymous_get_excludes_draft_posts_from_list_and_detail(
 
 
 @pytest.mark.django_db
-def test_anonymous_draft_query_parameter_does_not_expose_drafts(
+def test_draft_query_parameter_does_not_expose_drafts_to_anonymous_consumer(
     public_profile_factory, user_factory
 ) -> None:
     author = create_persisted_profile(
@@ -153,6 +153,12 @@ def test_anonymous_draft_query_parameter_does_not_expose_drafts(
         user_username="ada-user",
         public_username="ada",
     )
+    Post(
+        title="Published Post",
+        content="Visible to everyone",
+        author=author,
+        draft=False,
+    ).save()
     Post(
         title="Draft Post",
         content="Not ready yet",
@@ -166,11 +172,12 @@ def test_anonymous_draft_query_parameter_does_not_expose_drafts(
     )
 
     assert list_response.status_code == 200
-    assert list_response.data["count"] == 0
+    assert list_response.data["count"] == 1
+    assert list_response.data["results"][0]["unique_name"] == "published-post"
 
 
 @pytest.mark.django_db
-def test_authenticated_author_can_list_only_their_own_drafts(
+def test_draft_query_parameter_does_not_expose_drafts_even_to_the_author(
     public_profile_factory, user_factory
 ) -> None:
     author = create_persisted_profile(
@@ -178,56 +185,6 @@ def test_authenticated_author_can_list_only_their_own_drafts(
         user_factory,
         user_username="ada-user",
         public_username="ada",
-    )
-    other_author = create_persisted_profile(
-        public_profile_factory,
-        user_factory,
-        user_username="grace-user",
-        public_username="grace",
-    )
-    Post(
-        title="Published Post",
-        content="Visible to everyone",
-        author=author,
-        draft=False,
-    ).save()
-    Post(
-        title="Draft Post",
-        content="Not ready yet",
-        author=author,
-        draft=True,
-    ).save()
-    Post(
-        title="Grace Draft",
-        content="Grace's draft",
-        author=other_author,
-        draft=True,
-    ).save()
-
-    request = APIRequestFactory().get("/api/authors/ada/posts/?draft=true")
-    force_authenticate(request, user=author.user)
-    response = list_view(request, public_username="ada")
-
-    assert response.status_code == 200
-    assert response.data["count"] == 1
-    assert response.data["results"][0]["unique_name"] == "draft-post"
-
-
-@pytest.mark.django_db
-def test_authenticated_non_author_cannot_list_drafts(
-    public_profile_factory, user_factory
-) -> None:
-    author = create_persisted_profile(
-        public_profile_factory,
-        user_factory,
-        user_username="ada-user",
-        public_username="ada",
-    )
-    other_author = create_persisted_profile(
-        public_profile_factory,
-        user_factory,
-        user_username="grace-user",
-        public_username="grace",
     )
     Post(
         title="Published Post",
@@ -242,44 +199,24 @@ def test_authenticated_non_author_cannot_list_drafts(
         draft=True,
     ).save()
 
-    request = APIRequestFactory().get("/api/authors/ada/posts/?draft=true")
-    force_authenticate(request, user=other_author.user)
-    response = list_view(request, public_username="ada")
+    list_request = APIRequestFactory().get("/api/authors/ada/posts/?draft=true")
+    force_authenticate(list_request, user=author.user)
+    list_response = list_view(list_request, public_username="ada")
 
-    assert response.status_code == 200
-    assert response.data["count"] == 1
-    assert response.data["results"][0]["unique_name"] == "published-post"
-
-
-@pytest.mark.django_db
-def test_authenticated_author_can_retrieve_their_draft_detail(
-    public_profile_factory, user_factory
-) -> None:
-    author = create_persisted_profile(
-        public_profile_factory,
-        user_factory,
-        user_username="ada-user",
-        public_username="ada",
-    )
-    Post(
-        title="Draft Post",
-        content="Only the author can read this",
-        author=author,
-        draft=True,
-    ).save()
-
-    request = APIRequestFactory().get(
+    detail_request = APIRequestFactory().get(
         "/api/authors/ada/posts/draft-post/?draft=true"
     )
-    force_authenticate(request, user=author.user)
-    response = detail_view(
-        request,
+    force_authenticate(detail_request, user=author.user)
+    detail_response = detail_view(
+        detail_request,
         public_username="ada",
         unique_name="draft-post",
     )
 
-    assert response.status_code == 200
-    assert response.data["content"] == "Only the author can read this"
+    assert list_response.status_code == 200
+    assert list_response.data["count"] == 1
+    assert list_response.data["results"][0]["unique_name"] == "published-post"
+    assert detail_response.status_code == 404
 
 
 @pytest.mark.django_db

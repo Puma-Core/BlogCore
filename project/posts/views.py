@@ -27,7 +27,7 @@ class PublicProfilePostViewSet(viewsets.ReadOnlyModelViewSet):
             PostQuerySet,
             Post.objects.filter(
                 author=author,
-                draft=Fase,
+                draft=False,
             ).select_related("author"),
         )
         if self.action == "list":

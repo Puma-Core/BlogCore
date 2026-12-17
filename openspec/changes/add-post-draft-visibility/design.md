@@ -1,40 +1,40 @@
 ## Context
 
-`Post.draft` defaults to `true`, and the author-post endpoints currently query every post for the profile. The previous attempt to read `draft` from `request.data` is ineffective for GET requests and does not gate draft access.
+The `Post.draft` field now defaults to `false`. Public author-post endpoints currently filter `draft=False`, and there is no legitimate public use case for exposing drafts through those routes.
 
 ## Goals / Non-Goals
 
 **Goals:**
-- Prevent anonymous and non-owner consumers from seeing draft posts in list or detail responses.
-- Let the authenticated owner of a public profile request their own drafts with `?draft=true`.
-- Keep the public endpoint read-only and anonymous-friendly for published content.
+- Ensure the public author-post list and detail endpoints never return drafts.
+- Ignore any `draft` query parameter from any consumer.
+- Default newly created posts to published (`draft=false`).
 - Make the local seed expose at least one published post under the `admin` public profile.
 
 **Non-Goals:**
 - Add write operations for posts to the public API.
-- Change the default `draft=true` value for newly created posts.
+- Add a public or authenticated draft listing endpoint.
 - Add draft-aware administration screens beyond the existing draft filter.
 - Redesign authentication or add token-based public API auth.
 
 ## Decisions
 
-### Use a boolean `draft` query parameter with owner gating
+### Always filter the public queryset to `draft=False`
 
-`draft` is parsed from `request.query_params`; truthy values (`1`, `true`, `yes`, `on`) request drafts. Draft access is granted only when the request user is authenticated and matches the public profile's `user_id`. Every other request filters `draft=False`, including requests with `?draft=true` from non-owners. This avoids leaking drafts while keeping the query parameter simple and consistent with the intended boolean filter.
+Both list and detail querysets permanently filter `draft=False`. The `draft` query parameter is ignored for every caller, including the authenticated owner of the public profile, so drafts can never be listed or reached by slug through the public API. Draft management remains in the Django admin.
 
-### Apply the same rule to list and detail
+### Default new posts to published
 
-Both list and detail querysets use the same draft filter so a draft cannot be reached by slug when it is absent from the collection. The owner can retrieve a draft detail with `?draft=true`, matching the list behavior.
+`Post.draft` defaults to `false`, so posts created without an explicit draft state are published and visible through the public API.
 
 ## Risks / Trade-offs
 
-- [Owner lists published posts with `?draft=true` and sees only drafts] -> Document that `draft=true` selects drafts, while omitting it selects published posts.
-- [An owner requests a published detail with `?draft=true`] -> Responds 404 because the selected collection is drafts; omit the parameter to read published posts.
+- [A consumer sends `?draft=true` expecting drafts] -> The parameter is ignored and the response contains only published posts.
+- [Existing deployments rely on drafts being the default] -> The migration `0005_alter_post_draft` changes the default to `false` for future posts; existing rows keep their stored value.
 - [Fixture load into an existing database with a different profile at pk 3] -> The seed fixture owns its primary keys; reloading over concurrent local data may overwrite matching rows.
 
 ## Migration Plan
 
-1. Implement the queryset filtering and query-parameter parsing in `PublicProfilePostViewSet`.
-2. Update and extend endpoint tests for anonymous, owner, and non-owner behavior.
-3. Add the admin public profile and published post to the local seed fixture and verify `/api/authors/admin/posts/` returns it.
-4. Roll back by restoring the previous view and fixture; no database migration is required.
+1. Apply the strict `draft=False` filter in `PublicProfilePostViewSet`.
+2. Keep migration `0005_alter_post_draft` for the new default.
+3. Update endpoint and model tests, and verify `/api/authors/admin/posts/` with the seed fixture.
+4. Roll back by restoring the previous view, model default, and migration state.
