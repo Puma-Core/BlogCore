@@ -1,0 +1,324 @@
+[
+  {
+    "model": "auth.user",
+    "pk": 1,
+    "fields": {
+      "password": "pbkdf2_sha256$1500000$EaihGE2ur7Gua4wrA7bwdz$O01FIB732v4n3pSFc0HTkRNA4ADywaGM1XJzKOuNAe4=",
+      "last_login": null,
+      "is_superuser": true,
+      "username": "admin",
+      "first_name": "Admin",
+      "last_name": "User",
+      "email": "admin@example.com",
+      "is_staff": true,
+      "is_active": true,
+      "date_joined": "2026-01-01T00:00:00Z",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 2,
+    "fields": {
+      "password": "pbkdf2_sha256$1500000$EaihGE2ur7Gua4wrA7bwdz$O01FIB732v4n3pSFc0HTkRNA4ADywaGM1XJzKOuNAe4=",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "jane",
+      "first_name": "Jane",
+      "last_name": "Doe",
+      "email": "jane@example.com",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-01-02T00:00:00Z",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 3,
+    "fields": {
+      "password": "pbkdf2_sha256$1500000$EaihGE2ur7Gua4wrA7bwdz$O01FIB732v4n3pSFc0HTkRNA4ADywaGM1XJzKOuNAe4=",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "john",
+      "first_name": "John",
+      "last_name": "Smith",
+      "email": "john@example.com",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-01-03T00:00:00Z",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "profiles.variable",
+    "pk": 1,
+    "fields": {
+      "identifier": "username",
+      "label": "Username",
+      "description": "Handle or username",
+      "regex": "^[A-Za-z0-9_.-]{1,64}$"
+    }
+  },
+  {
+    "model": "profiles.variable",
+    "pk": 2,
+    "fields": {
+      "identifier": "user_id",
+      "label": "User ID",
+      "description": "Numeric user identifier",
+      "regex": "^[0-9]+$"
+    }
+  },
+  {
+    "model": "profiles.socialnetworkconfig",
+    "pk": 1,
+    "fields": {
+      "name": "GitHub",
+      "template_url": "https://github.com/{username}",
+      "icon_url": "https://cdn.example.com/icons/github.svg",
+      "archived": false,
+      "variables": [
+        1
+      ]
+    }
+  },
+  {
+    "model": "profiles.socialnetworkconfig",
+    "pk": 2,
+    "fields": {
+      "name": "LinkedIn",
+      "template_url": "https://www.linkedin.com/in/{username}",
+      "icon_url": "https://cdn.example.com/icons/linkedin.svg",
+      "archived": false,
+      "variables": [
+        1
+      ]
+    }
+  },
+  {
+    "model": "profiles.socialnetworkconfig",
+    "pk": 3,
+    "fields": {
+      "name": "X",
+      "template_url": "https://x.com/{username}",
+      "icon_url": "https://cdn.example.com/icons/x.svg",
+      "archived": false,
+      "variables": [
+        1
+      ]
+    }
+  },
+  {
+    "model": "profiles.socialnetworkinstance",
+    "pk": 1,
+    "fields": {
+      "author": 2,
+      "config": 1,
+      "archived": false,
+      "created_at": "2026-01-10T10:00:00Z"
+    }
+  },
+  {
+    "model": "profiles.socialnetworkinstance",
+    "pk": 2,
+    "fields": {
+      "author": 2,
+      "config": 2,
+      "archived": false,
+      "created_at": "2026-01-10T10:05:00Z"
+    }
+  },
+  {
+    "model": "profiles.socialnetworkinstance",
+    "pk": 3,
+    "fields": {
+      "author": 3,
+      "config": 1,
+      "archived": false,
+      "created_at": "2026-01-11T09:00:00Z"
+    }
+  },
+  {
+    "model": "profiles.variableinstance",
+    "pk": 1,
+    "fields": {
+      "social_network_instance": 1,
+      "variable": 1,
+      "value": "janedoe",
+      "archived": false
+    }
+  },
+  {
+    "model": "profiles.variableinstance",
+    "pk": 2,
+    "fields": {
+      "social_network_instance": 2,
+      "variable": 1,
+      "value": "jane-doe",
+      "archived": false
+    }
+  },
+  {
+    "model": "profiles.variableinstance",
+    "pk": 3,
+    "fields": {
+      "social_network_instance": 3,
+      "variable": 1,
+      "value": "johnsmith",
+      "archived": false
+    }
+  },
+  {
+    "model": "profiles.publicprofile",
+    "pk": 1,
+    "fields": {
+      "user": 2,
+      "public_username": "jane",
+      "first_name": "Jane",
+      "last_name": "Doe",
+      "title": "Software Engineer",
+      "subtitle": "Backend developer",
+      "specialty": "Python & Django",
+      "short_description": "Building reliable web platforms.",
+      "photo_url": "https://example.com/photos/jane.jpg"
+    }
+  },
+  {
+    "model": "profiles.publicprofile",
+    "pk": 2,
+    "fields": {
+      "user": 3,
+      "public_username": "john",
+      "first_name": "John",
+      "last_name": "Smith",
+      "title": "Frontend Engineer",
+      "subtitle": "UI specialist",
+      "specialty": "React & TypeScript",
+      "short_description": "Crafting clean user interfaces.",
+      "photo_url": "https://example.com/photos/john.jpg"
+    }
+  },
+  {
+    "model": "profiles.publicprofile",
+    "pk": 3,
+    "fields": {
+      "user": 1,
+      "public_username": "admin",
+      "first_name": "Admin",
+      "last_name": "User",
+      "title": "Site Administrator",
+      "subtitle": "Blog maintainer",
+      "specialty": "Django & Content",
+      "short_description": "Managing the blog and its content.",
+      "photo_url": "https://example.com/photos/admin.jpg"
+    }
+  },
+  {
+    "model": "profiles.publicprofilesocialnetwork",
+    "pk": 1,
+    "fields": {
+      "public_profile": 1,
+      "social_network_instance": 1
+    }
+  },
+  {
+    "model": "profiles.publicprofilesocialnetwork",
+    "pk": 2,
+    "fields": {
+      "public_profile": 1,
+      "social_network_instance": 2
+    }
+  },
+  {
+    "model": "profiles.publicprofilesocialnetwork",
+    "pk": 3,
+    "fields": {
+      "public_profile": 2,
+      "social_network_instance": 3
+    }
+  },
+  {
+    "model": "posts.post",
+    "pk": 1,
+    "fields": {
+      "title": "Hello World",
+      "content": "This is the first sample post. Welcome to BlogCore.",
+      "unique_name": "hello-world",
+      "created_at": "2026-01-15T12:00:00Z",
+      "updated_at": "2026-01-15T12:00:00Z",
+      "author": 1,
+      "draft": false
+    }
+  },
+  {
+    "model": "posts.post",
+    "pk": 2,
+    "fields": {
+      "title": "Django Tips",
+      "content": "A few practical tips for building Django apps: use select_related, keep views thin, and test behaviors.",
+      "unique_name": "django-tips",
+      "created_at": "2026-01-16T09:30:00Z",
+      "updated_at": "2026-01-16T09:30:00Z",
+      "author": 1,
+      "draft": false
+    }
+  },
+  {
+    "model": "posts.post",
+    "pk": 3,
+    "fields": {
+      "title": "Draft Post Example",
+      "content": "This post is still a draft and should not appear in public listings.",
+      "unique_name": "draft-post-example",
+      "created_at": "2026-01-17T08:00:00Z",
+      "updated_at": "2026-01-17T08:00:00Z",
+      "author": 2,
+      "draft": true
+    }
+  },
+  {
+    "model": "posts.post",
+    "pk": 4,
+    "fields": {
+      "title": "Welcome to BlogCore",
+      "content": "This is a sample post published by the site administrator.",
+      "unique_name": "welcome-to-blogcore",
+      "created_at": "2026-01-18T10:00:00Z",
+      "updated_at": "2026-01-18T10:00:00Z",
+      "author": 3,
+      "draft": false
+    }
+  },
+  {
+    "model": "clients.client",
+    "pk": 1,
+    "fields": {
+      "name": "local-frontend",
+      "domain": "http://localhost:3000,http://127.0.0.1:3000",
+      "secret": "seed-local-frontend-secret-0000000000000000",
+      "is_active": true,
+      "created_at": "2026-01-05T00:00:00Z",
+      "updated_at": "2026-01-05T00:00:00Z",
+      "groups": [],
+      "permissions": []
+    }
+  },
+  {
+    "model": "clients.client",
+    "pk": 2,
+    "fields": {
+      "name": "staging-app",
+      "domain": "https://staging.example.com",
+      "secret": "seed-staging-app-secret-0000000000000000000",
+      "is_active": true,
+      "created_at": "2026-01-06T00:00:00Z",
+      "updated_at": "2026-01-06T00:00:00Z",
+      "groups": [],
+      "permissions": []
+    }
+  }
+]

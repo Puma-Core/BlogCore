@@ -27,6 +27,12 @@ def test_post_keeps_assigned_public_profile_as_author() -> None:
     assert post.author is profile
 
 
+def test_post_defaults_to_draft() -> None:
+    post = Post(title="A post", content="Content")
+
+    assert post.draft is True
+
+
 def test_post_string_representation_is_its_title() -> None:
     post = Post(title="A post", content="Content")
 
