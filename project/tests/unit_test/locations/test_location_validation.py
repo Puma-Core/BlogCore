@@ -38,3 +38,12 @@ def test_validator_propagates_catalog_errors(validator, mocker, error):
 
     with pytest.raises(error):
         validator.country_name("Argentina")
+
+
+def test_state_validation_requires_country_code_from_catalog(validator, mocker):
+    """A country record without alpha2Code cannot scope a state lookup."""
+    country = Country(name="Argentina")
+    mocker.patch.object(catalog, "find_country", return_value={"name": "Argentina"})
+
+    with pytest.raises(CatalogUnavailable):
+        validator.state_name(country, "Santa Fe Province")

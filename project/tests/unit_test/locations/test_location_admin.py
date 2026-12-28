@@ -357,3 +357,33 @@ def test_admin_shares_province_name_across_countries_with_catalog_suffix(
         .order_by("name")
         .values_list("name", "state__country__name")
     ) == [("La Rioja", "Argentina"), ("Logroño", "Spain")]
+
+
+@pytest.mark.django_db
+def test_city_form_without_parent_reports_missing_field_without_catalog(
+    catalog_http,
+):
+    """A city without a selected state fails on the parent form field only."""
+    get, _ = catalog_http
+
+    form = CityAdminForm(data={"name": "Rosario"})
+
+    assert not form.is_valid()
+    assert "state" in form.errors
+    get.assert_not_called()
+
+
+@pytest.mark.django_db
+def test_state_form_skips_catalog_when_nothing_changed(catalog_http):
+    """Saving an unchanged state name does not consult the catalog."""
+    get, _ = catalog_http
+    country = Country.objects.create(name="Argentina")
+    state = State.objects.create(name="Santa Fe Province", country=country)
+
+    form = StateAdminForm(
+        instance=state,
+        data={"country": country.pk, "name": "Santa Fe Province"},
+    )
+
+    assert form.is_valid(), form.errors
+    get.assert_not_called()

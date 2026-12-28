@@ -1,6 +1,7 @@
 """Read-only client for the countries.dev location catalog.
 
 This module only issues GET requests; it never writes to the remote service.
+It resolves countries and first-level administrative divisions (states).
 """
 
 import unicodedata
@@ -120,22 +121,4 @@ def find_state(name: str, country: CatalogPlace) -> CatalogPlace:
     raise PlaceNotFound
 
 
-def find_populated_place(
-    name: str, state: CatalogPlace, *, neighborhood: bool
-) -> CatalogPlace:
-    """Return the city or neighborhood of state matching name, or raise PlaceNotFound.
 
-    Cities are PPL* records other than PPLX; neighborhoods are PPLX only.
-    """
-    code = state.get("admin1Code")
-    country = state.get("countryCode")
-    if not code or not country:
-        raise CatalogUnavailable
-    for place in _find_places(name, country, "P"):
-        if place.get("admin1Code") != code:
-            continue
-        feature = place.get("featureCode") or ""
-        is_neighborhood = feature == "PPLX"
-        if feature.startswith("PPL") and is_neighborhood == neighborhood:
-            return place
-    raise PlaceNotFound
