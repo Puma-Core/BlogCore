@@ -75,6 +75,7 @@ INSTALLED_APPS = [
     'attachments',
     'profiles',
     'clients',
+    'locations',
 ]
 
 REST_FRAMEWORK = {
