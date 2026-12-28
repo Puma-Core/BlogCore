@@ -1,17 +1,16 @@
 ## Why
 
-The project needs reusable geographic records so addresses can reference existing places rather than storing each geographic name as free text.
+The project needs reusable records for geographic places and their relationships.
 
 ## What Changes
 
 - Add separate Django models for countries, states or provinces, cities, and neighborhoods.
-- Add an address model that links to a neighborhood and stores a street, apartment, and floor.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `location-models`: Geographic hierarchy and street-level addresses.
+- `location-models`: Geographic hierarchy from countries to neighborhoods.
 
 ### Modified Capabilities
 
@@ -19,4 +18,4 @@ None.
 
 ## Impact
 
-Adds a Django app and database migrations for the five models.
+Adds a Django app and database migrations for the geographic models.

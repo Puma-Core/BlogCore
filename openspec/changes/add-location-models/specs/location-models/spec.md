@@ -11,19 +11,5 @@ The system SHALL store countries, states or provinces, cities, and neighborhoods
 
 #### Scenario: Delete a place that has a dependent record
 
-- **WHEN** deletion is requested for a place referenced by a child place or address
+- **WHEN** deletion is requested for a place referenced by a child place
 - **THEN** the system rejects the deletion
-
-### Requirement: Store street-level addresses
-
-An address SHALL reference a neighborhood and store a required street and optional text values for apartment and floor.
-
-#### Scenario: Store a street address without apartment details
-
-- **WHEN** an address is saved with a street and neighborhood but no apartment or floor
-- **THEN** the address is stored with those optional fields empty
-
-#### Scenario: Store an apartment address
-
-- **WHEN** an address is saved with a street, neighborhood, and apartment and floor labels
-- **THEN** both labels are stored as entered
