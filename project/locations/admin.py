@@ -16,7 +16,9 @@ class LocationAdminForm(forms.ModelForm):
 
     def clean(self):
         """Store the canonical catalog spelling of new or renamed places."""
-        self.check_catalog_name(data := super().clean())
+        data = super().clean()
+        if data is not None:
+            self.check_catalog_name(data)
         return data
 
     def check_catalog_name(self, data: dict) -> dict:
