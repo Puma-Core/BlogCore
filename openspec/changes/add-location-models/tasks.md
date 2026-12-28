@@ -16,5 +16,5 @@
 
 ## 5. Addresses
 
-- [ ] 5.1 Add `Address` with street, apartment, floor, and neighborhood; add its migration and test address persistence and protected deletion.
-- [ ] 5.2 Apply migrations, run Django checks, and run the full test suite.
+- [x] 5.1 Add `Address` with street, apartment, floor, and neighborhood; add its migration and test address persistence and protected deletion.
+- [x] 5.2 Apply migrations, run Django checks, and run the full test suite.

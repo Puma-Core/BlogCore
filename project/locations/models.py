@@ -34,3 +34,15 @@ class Neighborhood(models.Model):
 
     def __str__(self) -> str:
         return self.name
+
+
+class Address(models.Model):
+    neighborhood = models.ForeignKey(
+        Neighborhood, on_delete=models.PROTECT, related_name="addresses"
+    )
+    street = models.CharField(max_length=255)
+    apartment = models.CharField(max_length=32, blank=True)
+    floor = models.CharField(max_length=32, blank=True)
+
+    def __str__(self) -> str:
+        return self.street
