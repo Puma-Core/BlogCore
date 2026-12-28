@@ -10,6 +10,7 @@
 ## 3. Cities
 
 - [x] 3.1 Add `City` with its state relationship, migration, and model test.
+- [x] 3.2 Enforce unique city names within a state with a database constraint, migration, and persistence test.
 
 ## 4. Neighborhoods
 

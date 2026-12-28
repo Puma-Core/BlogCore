@@ -29,6 +29,13 @@ class City(models.Model):
     name = models.CharField(max_length=150)
     state = models.ForeignKey(State, on_delete=models.PROTECT, related_name="cities")
 
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=("state", "name"), name="unique_city_name_per_state"
+            ),
+        ]
+
     def __str__(self) -> str:
         return self.name
 

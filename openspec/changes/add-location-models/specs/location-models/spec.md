@@ -22,3 +22,12 @@ The database SHALL reject duplicate state or province names within the same coun
 
 - **WHEN** a state is created with the name of an existing state
 - **THEN** the database rejects it if both belong to the same country and accepts it if they belong to different countries
+
+### Requirement: Keep city names unique within a state or province
+
+The database SHALL reject duplicate city names within the same state or province and SHALL allow the same name in different states or provinces.
+
+#### Scenario: Store cities with the same name
+
+- **WHEN** a city is created with the name of an existing city
+- **THEN** the database rejects it if both belong to the same state or province and accepts it if they belong to different ones
