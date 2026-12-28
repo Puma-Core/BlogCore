@@ -29,6 +29,21 @@ uv run python project/manage.py runserver
 
 El servidor estará disponible en <http://127.0.0.1:8000/>.
 
+## Datos de ejemplo
+
+`project/fixtures/local_seed.json` precarga usuarios, perfiles, posts, clientes y ubicaciones
+(Argentina, Uruguay, España y Bolivia con provincias, ciudades y barrios escritos con los
+nombres canónicos del catálogo geográfico, incluidos casos de nombre compartido entre
+países como `La Rioja Province`/`La Rioja` y `Córdoba`). Se carga con:
+
+```bash
+uv run python project/manage.py loaddata project/fixtures/local_seed.json
+```
+
+La carga es idempotente: los registros usan claves primarias fijas y se pueden recargar.
+El catálogo se consulta solo al crear o renombrar ubicaciones en el admin, así que estos
+registros no requieren red.
+
 ## Docker Compose
 
 El entorno en contenedor no requiere Python, uv ni un gestor de paquetes en el host.
