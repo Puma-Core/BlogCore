@@ -24,3 +24,13 @@ class City(models.Model):
 
     def __str__(self) -> str:
         return self.name
+
+
+class Neighborhood(models.Model):
+    name = models.CharField(max_length=150)
+    city = models.ForeignKey(
+        City, on_delete=models.PROTECT, related_name="neighborhoods"
+    )
+
+    def __str__(self) -> str:
+        return self.name

@@ -12,7 +12,7 @@
 
 ## 4. Neighborhoods
 
-- [ ] 4.1 Add `Neighborhood` with its city relationship, migration, and model test.
+- [x] 4.1 Add `Neighborhood` with its city relationship, migration, and model test.
 
 ## 5. Addresses
 
