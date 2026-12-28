@@ -1,8 +1,5 @@
-from typing import ClassVar
-
 from django import forms
 from django.contrib import admin
-from django.utils.functional import Promise
 from django.utils.translation import gettext_lazy as _
 
 from . import validation
@@ -15,14 +12,14 @@ class LocationAdminForm(forms.ModelForm):
     validator = LocationValidator()
 
     def clean(self):
-        """Store the canonical catalog spelling of new or renamed places."""
+        """Validate countries and states against the catalog and capitalize names."""
         data = super().clean()
         if data is not None:
             self.check_catalog_name(data)
         return data
 
     def check_catalog_name(self, data: dict) -> dict:
-        """Validate the entered name against the catalog and capitalize it."""
+        """Validate the entered name when required and capitalize it."""
         name = data.get("name")
         if not name or (self.parent_field and self.parent_field not in data):
             return data
@@ -54,7 +51,7 @@ class LocationAdminForm(forms.ModelForm):
         return data
 
     def canonical_name(self, name: str) -> str:
-        """Return the catalog spelling of the entered name."""
+        """Return the name to store for the entered value."""
         raise NotImplementedError
 
 
@@ -88,8 +85,8 @@ class CityAdminForm(LocationAdminForm):
         fields = ("state", "name")
 
     def canonical_name(self, name: str) -> str:
-        """Return the catalog spelling of a city inside the selected state."""
-        return self.validator.city_name(self.cleaned_data["state"], name)
+        """Return the entered city name; cities are not validated against the catalog."""
+        return name
 
 
 class NeighborhoodAdminForm(LocationAdminForm):
@@ -98,15 +95,10 @@ class NeighborhoodAdminForm(LocationAdminForm):
     class Meta:
         model = Neighborhood
         fields = ("city", "name")
-        help_texts: ClassVar[dict[str, Promise]] = {
-            "name": _(
-                "El catálogo verifica el barrio en la provincia de la ciudad seleccionada."
-            ),
-        }
 
     def canonical_name(self, name: str) -> str:
-        """Return the catalog spelling of a neighborhood inside the selected city."""
-        return self.validator.neighborhood_name(self.cleaned_data["city"], name)
+        """Return the entered neighborhood name; neighborhoods are not validated."""
+        return name
 
 
 @admin.register(Country)

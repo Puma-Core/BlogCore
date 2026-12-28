@@ -77,7 +77,7 @@ políticas de red del host.
 | `ENVIRONMENT` | `development` | Entorno usado por la aplicación. |
 | `ALLOWED_HOSTS` | `localhost,127.0.0.1` | Hosts permitidos, separados por comas. |
 | `API_BASE_URL` | `http://localhost:8000` | URL base expuesta en el esquema OpenAPI. |
-| `LOCATION_CATALOG_BASE_URL` | sin valor | URL base del catálogo geográfico (por ejemplo `https://countries.dev`) usada para validar países, provincias, ciudades y barrios en el admin. Sin valor, el admin informa que no pudo consultar el catálogo. |
+| `LOCATION_CATALOG_BASE_URL` | sin valor | URL base del catálogo geográfico (por ejemplo `https://countries.dev`) usada para validar países y provincias en el admin. Sin valor, el admin informa que no pudo consultar el catálogo; ciudades y barrios se guardan sin consultar el catálogo. |
 | `DJANGO_PORT` | `8000` | Puerto donde Django escucha y que Docker publica en el host. |
 | `DATABASE_ENGINE` | `sqlite` | Backend de Django. Usa `postgresql` para conectar una instancia externa. |
 | `DATABASE_NAME` | sin valor | Nombre de la base PostgreSQL externa. Obligatorio con `DATABASE_ENGINE=postgresql`. |

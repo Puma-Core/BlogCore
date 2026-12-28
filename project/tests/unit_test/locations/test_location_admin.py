@@ -1,7 +1,12 @@
 import pytest
 import requests
 from django.urls import reverse
-from locations.admin import CityAdminForm, CountryAdminForm, NeighborhoodAdminForm
+from locations.admin import (
+    CityAdminForm,
+    CountryAdminForm,
+    NeighborhoodAdminForm,
+    StateAdminForm,
+)
 from locations.catalog import TIMEOUT
 from locations.models import City, Country, Neighborhood, State
 
@@ -12,6 +17,7 @@ CATALOG_BASE_URL = "https://catalog.test"
 def catalog_http(mocker, settings):
     """Point the catalog at a test host and patch requests.get."""
     settings.LOCATION_CATALOG_BASE_URL = CATALOG_BASE_URL
+
     def response(payload, status=200):
         result = mocker.Mock(spec=requests.Response, status_code=status)
         result.json.return_value = payload
@@ -23,9 +29,10 @@ def catalog_http(mocker, settings):
     return get, response
 
 
-def test_admin_saves_catalog_names_and_local_parent_ids(
+def test_admin_validates_country_and_state_and_accepts_free_cities_and_neighborhoods(
     admin_client, admin_user, public_profile_factory, catalog_http
 ):
+    """Only countries and states hit the catalog; cities and neighborhoods are stored as typed."""
     public_profile_factory(user=admin_user).save()
     get, response = catalog_http
     country_record = {"name": "Argentina", "alpha2Code": "AR"}
@@ -35,26 +42,6 @@ def test_admin_saves_catalog_names_and_local_parent_ids(
         "admin1Code": "07",
         "featureCode": "ADM1",
     }
-    city_record = {
-        "name": "Buenos Aires",
-        "countryCode": "AR",
-        "admin1Code": "07",
-        "featureCode": "PPLC",
-    }
-    neighborhood_record = {
-        "name": "Palermo",
-        "countryCode": "AR",
-        "admin1Code": "07",
-        "featureCode": "PPLX",
-    }
-    results = {
-        ("ciudad autónoma de buenos aires", "A"): [state_record],
-        ("buenos aires", "P"): [{**city_record, "admin1Code": "01"}, city_record],
-        ("palermo", "P"): [
-            {**neighborhood_record, "featureCode": "PPL"},
-            neighborhood_record,
-        ],
-    }
 
     def search(url, *, params, timeout):
         assert timeout == TIMEOUT
@@ -63,7 +50,8 @@ def test_admin_saves_catalog_names_and_local_parent_ids(
             return response([country_record])
         assert url == f"{CATALOG_BASE_URL}/places"
         assert params["country"] == "AR"
-        return response(results[(params["q"].casefold(), params["class"])])
+        assert params["class"] == "A"
+        return response([state_record])
 
     get.side_effect = search
 
@@ -83,17 +71,44 @@ def test_admin_saves_catalog_names_and_local_parent_ids(
     )
 
     result = admin_client.post(
-        reverse("admin:locations_city_add"), {"name": "buenos aires", "state": state.pk}
+        reverse("admin:locations_city_add"),
+        {"name": "  villa inventada  ", "state": state.pk},
     )
     assert result.status_code == 302
-    city = City.objects.get(name="Buenos Aires", state_id=state.pk)
+    city = City.objects.get(name="Villa inventada", state_id=state.pk)
 
     result = admin_client.post(
         reverse("admin:locations_neighborhood_add"),
-        {"name": "palermo", "city": city.pk},
+        {"name": "  barrio inventado  ", "city": city.pk},
     )
     assert result.status_code == 302
-    assert Neighborhood.objects.get(name="Palermo").city_id == city.pk
+    assert Neighborhood.objects.get(name="Barrio inventado").city_id == city.pk
+    assert get.call_count == 3
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("form_class", "parent_field"),
+    [(CityAdminForm, "state"), (NeighborhoodAdminForm, "city")],
+)
+def test_cities_and_neighborhoods_do_not_need_the_catalog(
+    catalog_http, settings, form_class, parent_field
+):
+    """Cities and neighborhoods are accepted even when no catalog is configured."""
+    settings.LOCATION_CATALOG_BASE_URL = None
+    get, _ = catalog_http
+    country = Country.objects.create(name="Argentina")
+    state = State.objects.create(name="Santa Fe Province", country=country)
+    city = City.objects.create(name="Rosario", state=state)
+    parent = state if parent_field == "state" else city
+
+    form = form_class(
+        data={"name": " Lugar no catalogado ", parent_field: parent.pk}
+    )
+
+    assert form.is_valid(), form.errors
+    assert form.cleaned_data["name"] == "Lugar no catalogado"
+    get.assert_not_called()
 
 
 def test_admin_displays_error_and_does_not_save_missing_place(
@@ -165,43 +180,30 @@ def test_country_form_requires_configured_catalog_url(
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize(
-    ("form_class", "parent_field", "name", "feature_code"),
-    [
-        (CityAdminForm, "state", "Buenos Aires", "PPLC"),
-        (NeighborhoodAdminForm, "city", "Palermo", "PPLX"),
-    ],
-)
-def test_admin_rejects_places_from_a_different_province(
-    catalog_http, form_class, parent_field, name, feature_code
+def test_state_form_requires_the_catalog_spelling_of_the_selected_country(
+    catalog_http,
 ):
-    country = Country.objects.create(name="Argentina")
-    state = State.objects.create(name="Santa Fe", country=country)
-    city = City.objects.create(name="Rosario", state=state)
-    parent = state if parent_field == "state" else city
+    """A same-named province from another country does not satisfy the lookup."""
     get, response = catalog_http
-    state_record = {
-        "name": "Santa Fe",
-        "countryCode": "AR",
-        "admin1Code": "21",
-        "featureCode": "ADM1",
-    }
-    wrong_province_record = {
-        "name": name,
-        "countryCode": "AR",
-        "admin1Code": "07",
-        "featureCode": feature_code,
-    }
+    spain = Country.objects.create(name="Spain")
     get.side_effect = [
-        response([{"name": "Argentina", "alpha2Code": "AR"}]),
-        response([state_record]),
-        response([wrong_province_record]),
+        response([{"name": "Spain", "alpha2Code": "ES"}]),
+        response(
+            [
+                {
+                    "name": "La Rioja",
+                    "countryCode": "ES",
+                    "admin1Code": "27",
+                    "featureCode": "ADM1",
+                }
+            ]
+        ),
     ]
 
-    form = form_class(data={"name": name, parent_field: parent.pk})
+    form = StateAdminForm(data={"name": "La Rioja Province", "country": spain.pk})
 
     assert not form.is_valid()
-    assert form.errors["name"] == [f"{name} no fue encontrado."]
+    assert form.errors["name"] == ["La Rioja Province no fue encontrado."]
 
 
 def test_admin_keeps_same_city_name_under_its_own_country(
@@ -214,7 +216,7 @@ def test_admin_keeps_same_city_name_under_its_own_country(
         "argentina": {"name": "Argentina", "alpha2Code": "AR"},
         "spain": {"name": "Spain", "alpha2Code": "ES"},
     }
-    provinces = {
+    states = {
         "AR": {
             "name": "Córdoba Province",
             "countryCode": "AR",
@@ -228,28 +230,12 @@ def test_admin_keeps_same_city_name_under_its_own_country(
             "featureCode": "ADM1",
         },
     }
-    cities = {
-        "AR": {
-            "name": "Córdoba",
-            "countryCode": "AR",
-            "admin1Code": "05",
-            "featureCode": "PPLA",
-        },
-        "ES": {
-            "name": "Córdoba",
-            "countryCode": "ES",
-            "admin1Code": "51",
-            "featureCode": "PPLA2",
-        },
-    }
 
     def search(url, *, params, timeout):
-        """Answer country, state and city lookups from in-memory records."""
+        """Answer country and state lookups from in-memory records."""
         if url.startswith(f"{CATALOG_BASE_URL}/name/"):
             return response([countries[url.rsplit("/", 1)[1].casefold()]])
-        if params["class"] == "A":
-            return response([provinces[params["country"]]])
-        return response(list(cities.values()))
+        return response([states[params["country"]]])
 
     get.side_effect = search
 
@@ -272,12 +258,14 @@ def test_admin_keeps_same_city_name_under_its_own_country(
 
     ar_state = State.objects.get(name="Córdoba Province")
     es_state = State.objects.get(name="Andalusia")
+    calls_after_states = get.call_count
     for state in (ar_state, es_state):
         result = admin_client.post(
             reverse("admin:locations_city_add"), {"name": "córdoba", "state": state.pk}
         )
         assert result.status_code == 302
 
+    assert get.call_count == calls_after_states
     saved = list(
         City.objects.filter(name="Córdoba")
         .order_by("state__country__name")
@@ -287,45 +275,6 @@ def test_admin_keeps_same_city_name_under_its_own_country(
         ("Argentina", "Córdoba Province", ar_state.pk),
         ("Spain", "Andalusia", es_state.pk),
     ]
-
-
-@pytest.mark.django_db
-def test_admin_rejects_same_city_name_from_another_country(catalog_http):
-    """A same-name city returned for another country is rejected for the selected state."""
-    argentina = Country.objects.create(name="Argentina")
-    spain = Country.objects.create(name="Spain")
-    cordoba_ar = State.objects.create(name="Córdoba Province", country=argentina)
-    andalusia = State.objects.create(name="Andalusia", country=spain)
-    get, response = catalog_http
-    get.side_effect = [
-        response([{"name": "Spain", "alpha2Code": "ES"}]),
-        response(
-            [
-                {
-                    "name": "Andalusia",
-                    "countryCode": "ES",
-                    "admin1Code": "51",
-                    "featureCode": "ADM1",
-                }
-            ]
-        ),
-        response(
-            [
-                {
-                    "name": "Córdoba",
-                    "countryCode": "AR",
-                    "admin1Code": "05",
-                    "featureCode": "PPLA",
-                }
-            ]
-        ),
-    ]
-
-    form = CityAdminForm(data={"name": "Córdoba", "state": andalusia.pk})
-
-    assert not form.is_valid()
-    assert form.errors["name"] == ["Córdoba no fue encontrado."]
-    assert not cordoba_ar.cities.exists()
 
 
 def test_admin_shares_province_name_across_countries_with_catalog_suffix(
@@ -358,28 +307,12 @@ def test_admin_shares_province_name_across_countries_with_catalog_suffix(
             "featureCode": "ADM1",
         },
     }
-    cities = {
-        "AR": {
-            "name": "La Rioja",
-            "countryCode": "AR",
-            "admin1Code": "12",
-            "featureCode": "PPLA",
-        },
-        "ES": {
-            "name": "Logroño",
-            "countryCode": "ES",
-            "admin1Code": "27",
-            "featureCode": "PPLA",
-        },
-    }
 
     def search(url, *, params, timeout):
-        """Answer country, state and city lookups from in-memory records."""
+        """Answer country and state lookups from in-memory records."""
         if url.startswith(f"{CATALOG_BASE_URL}/name/"):
             return response([countries[url.rsplit("/", 1)[1].casefold()]])
-        if params["class"] == "A":
-            return response([states[params["country"]]])
-        return response([cities[params["country"]]])
+        return response([states[params["country"]]])
 
     get.side_effect = search
 
