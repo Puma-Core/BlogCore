@@ -6,3 +6,13 @@ class Country(models.Model):
 
     def __str__(self) -> str:
         return self.name
+
+
+class State(models.Model):
+    name = models.CharField(max_length=150)
+    country = models.ForeignKey(
+        Country, on_delete=models.PROTECT, related_name="states"
+    )
+
+    def __str__(self) -> str:
+        return self.name

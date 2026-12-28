@@ -4,7 +4,7 @@
 
 ## 2. States
 
-- [ ] 2.1 Add `State` with its country relationship, migration, and model test.
+- [x] 2.1 Add `State` with its country relationship, migration, and model test.
 
 ## 3. Cities
 
