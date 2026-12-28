@@ -8,7 +8,7 @@
 
 ## 3. Cities
 
-- [ ] 3.1 Add `City` with its state relationship, migration, and model test.
+- [x] 3.1 Add `City` with its state relationship, migration, and model test.
 
 ## 4. Neighborhoods
 

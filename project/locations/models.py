@@ -16,3 +16,11 @@ class State(models.Model):
 
     def __str__(self) -> str:
         return self.name
+
+
+class City(models.Model):
+    name = models.CharField(max_length=150)
+    state = models.ForeignKey(State, on_delete=models.PROTECT, related_name="cities")
+
+    def __str__(self) -> str:
+        return self.name
