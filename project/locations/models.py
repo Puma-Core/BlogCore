@@ -14,6 +14,13 @@ class State(models.Model):
         Country, on_delete=models.PROTECT, related_name="states"
     )
 
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=("country", "name"), name="unique_state_name_per_country"
+            ),
+        ]
+
     def __str__(self) -> str:
         return self.name
 

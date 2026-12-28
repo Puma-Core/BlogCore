@@ -5,6 +5,7 @@
 ## 2. States
 
 - [x] 2.1 Add `State` with its country relationship, migration, and model test.
+- [x] 2.2 Enforce unique state names within a country with a database constraint, migration, and persistence test.
 
 ## 3. Cities
 

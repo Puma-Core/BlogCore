@@ -15,6 +15,7 @@ The project has no shared model for geographic locations.
 
 ## Decisions
 
-- `Country`, `State`, `City`, and `Neighborhood` have auto-generated IDs and names. Names need not be unique because different places can share a name.
+- `Country`, `State`, `City`, and `Neighborhood` have auto-generated IDs and names.
+- A database constraint makes each state or province name unique within its country. The same name can appear in another country.
 - Each geographic record other than `Country` references its immediate parent, so the city, state, and country follow the same chain without redundant foreign keys.
 - Foreign keys use `PROTECT` to prevent accidental removal of a place with dependent records.

@@ -13,3 +13,12 @@ The system SHALL store countries, states or provinces, cities, and neighborhoods
 
 - **WHEN** deletion is requested for a place referenced by a child place
 - **THEN** the system rejects the deletion
+
+### Requirement: Keep state and province names unique within a country
+
+The database SHALL reject duplicate state or province names within the same country and SHALL allow the same name in different countries.
+
+#### Scenario: Store states with the same name
+
+- **WHEN** a state is created with the name of an existing state
+- **THEN** the database rejects it if both belong to the same country and accepts it if they belong to different countries
