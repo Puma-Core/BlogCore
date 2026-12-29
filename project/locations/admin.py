@@ -3,7 +3,7 @@ from django.contrib import admin
 from django.utils.translation import gettext_lazy as _
 
 from . import validation
-from .models import City, Country, Neighborhood, State
+from .models import Address, City, Country, Neighborhood, State
 from .validation import LocationValidator
 
 
@@ -129,3 +129,10 @@ class NeighborhoodAdmin(admin.ModelAdmin):
     list_display = ("name", "city")
     list_select_related = ("city",)
     search_fields = ("name", "city__name", "city__state__name")
+
+
+@admin.register(Address)
+class AddressAdmin(admin.ModelAdmin):
+    list_display = ("street", "number", "neighborhood")
+    list_select_related = ("neighborhood",)
+    search_fields = ("street", "number", "neighborhood__name")
