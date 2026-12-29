@@ -14,3 +14,8 @@
   </form>
   {% include "admin/color_theme_toggle.html" %}
 {% endblock %}
+
+{% block after_related_objects %}
+  {{ block.super }}
+  {% include "admin/institutions/certificate/study_level_suggestions.html" %}
+{% endblock %}

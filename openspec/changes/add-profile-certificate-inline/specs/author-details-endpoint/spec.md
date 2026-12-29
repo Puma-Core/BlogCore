@@ -8,8 +8,19 @@ The system SHALL expose a read-only HTTP resource for retrieving an author by `p
 
 - **WHEN** a client sends GET to `/api/authors/<public_username>/` for an existing profile, with or without a session
 - **THEN** the system responds HTTP 200 with exactly the public fields defined above
-- **AND** `certificates` lists titled certificates in ascending record ID order, each containing only `title`, `institution` (the institution name), and `is_self_reported`
+- **AND** `certificates` lists titled certificates in ascending record ID order, each containing only `title`, `institution` (the institution name), `is_self_reported`, `link`, `description`, and `study_level`
+- **AND** descriptions and study levels are plain text, not trusted HTML, and the API does not fetch links
 - **AND** `certificates` is an empty list if there are no titled certificates
+
+#### Scenario: A titled certificate predates links and descriptions
+
+- **WHEN** a visitor requests a profile containing a titled certificate migrated from before links and descriptions were introduced
+- **THEN** that certificate is included with empty strings for both `link` and `description`
+
+#### Scenario: A titled certificate predates study levels
+
+- **WHEN** a visitor requests a profile containing a titled certificate migrated from before study levels were introduced
+- **THEN** that certificate is included with an empty string for `study_level`
 
 #### Scenario: A visitor requests a missing profile
 

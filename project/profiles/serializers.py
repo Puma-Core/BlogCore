@@ -1,7 +1,7 @@
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from institutions.models import Certificate
+from institutions.models import Certificate, publicly_titled_certificates
 from profiles.models import PublicProfile, SocialNetworkInstance
 
 
@@ -16,11 +16,7 @@ class SocialNetworkInstanceSerializer(serializers.ModelSerializer):
 
 
 def public_certificates():
-    return (
-        Certificate.objects.exclude(title="")
-        .select_related("institution")
-        .order_by("pk")
-    )
+    return publicly_titled_certificates().select_related("institution").order_by("pk")
 
 
 class PublicCertificateSerializer(serializers.ModelSerializer):
@@ -28,7 +24,7 @@ class PublicCertificateSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Certificate
-        fields = ("title", "institution", "is_self_reported")
+        fields = ("title", "institution", "is_self_reported", "link", "description", "study_level")
         read_only_fields = fields
 
 
