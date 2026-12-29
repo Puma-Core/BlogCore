@@ -12,3 +12,12 @@ class Institution(models.Model):
 
     def __str__(self) -> str:
         return self.name
+
+
+class Certificate(models.Model):
+    institution = models.ForeignKey(
+        Institution, on_delete=models.PROTECT, related_name="certificates"
+    )
+    person = models.ForeignKey(
+        "profiles.PublicProfile", on_delete=models.PROTECT, related_name="certificates"
+    )
