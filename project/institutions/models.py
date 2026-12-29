@@ -1,0 +1,14 @@
+from django.db import models
+from locations.models import Address
+
+
+class Institution(models.Model):
+    name = models.CharField(max_length=150)
+    description = models.TextField()
+    image = models.ImageField(upload_to="institutions/")
+    address = models.ForeignKey(
+        Address, on_delete=models.PROTECT, related_name="institutions"
+    )
+
+    def __str__(self) -> str:
+        return self.name
