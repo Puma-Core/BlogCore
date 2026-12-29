@@ -11,4 +11,5 @@ pytest_plugins = [
     "tests.unit_test.fixtures.onboarding",
     "tests.unit_test.fixtures.client",
     "tests.unit_test.fixtures.attachments",
+    "tests.unit_test.fixtures.locations",
 ]

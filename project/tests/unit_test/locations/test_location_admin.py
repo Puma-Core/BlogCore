@@ -9,24 +9,7 @@ from locations.admin import (
 )
 from locations.catalog import TIMEOUT
 from locations.models import City, Country, Neighborhood, State
-
-CATALOG_BASE_URL = "https://catalog.test"
-
-
-@pytest.fixture
-def catalog_http(mocker, settings):
-    """Point the catalog at a test host and patch requests.get."""
-    settings.LOCATION_CATALOG_BASE_URL = CATALOG_BASE_URL
-
-    def response(payload, status=200):
-        result = mocker.Mock(spec=requests.Response, status_code=status)
-        result.json.return_value = payload
-        if status >= 400:
-            result.raise_for_status.side_effect = requests.HTTPError(response=result)
-        return result
-
-    get = mocker.patch("locations.catalog.requests.get")
-    return get, response
+from tests.unit_test.fixtures.locations import CATALOG_BASE_URL
 
 
 def test_admin_validates_country_and_state_and_accepts_free_cities_and_neighborhoods(

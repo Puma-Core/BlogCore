@@ -1,13 +1,7 @@
 import pytest
 from locations import catalog
 from locations.models import Country
-from locations.validation import CatalogUnavailable, LocationValidator, PlaceNotFound
-
-
-@pytest.fixture
-def validator():
-    """Return the location validator under test."""
-    return LocationValidator()
+from locations.validation import CatalogUnavailable, PlaceNotFound
 
 
 def test_validator_resolves_country_and_state_within_its_parent(validator, mocker):

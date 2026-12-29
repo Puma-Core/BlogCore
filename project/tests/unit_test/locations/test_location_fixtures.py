@@ -1,16 +1,6 @@
-from pathlib import Path
-
-import pytest
 from django.core.management import call_command
 from locations.models import City, Country, Neighborhood, State
-
-LOCAL_SEED = Path(__file__).resolve().parents[3] / "fixtures" / "local_seed.json"
-
-
-@pytest.fixture
-def loaded_seed(db):
-    """Load the project seed fixture into the test database."""
-    call_command("loaddata", str(LOCAL_SEED), verbosity=0)
+from tests.unit_test.fixtures.locations import LOCAL_SEED
 
 
 def test_local_seed_loads_locations_with_local_parent_ids(loaded_seed):
