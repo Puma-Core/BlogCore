@@ -1,8 +1,11 @@
-from profiles.inlines import PublicProfileSocialNetworkInline
 from django import forms
 from django.contrib import admin
 from django.http import HttpRequest
 
+from profiles.inlines import (
+    PublicProfileCertificateInline,
+    PublicProfileSocialNetworkInline,
+)
 from profiles.models import PublicProfile
 
 
@@ -34,7 +37,7 @@ class PublicProfileAdmin(admin.ModelAdmin):
     form = PublicProfileForm
     add_form_template = "admin/profiles/publicprofile/change_form.html"
     change_form_template = "admin/profiles/publicprofile/change_form.html"
-    inlines = [PublicProfileSocialNetworkInline,]
+    inlines = [PublicProfileSocialNetworkInline, PublicProfileCertificateInline]
 
     def get_form(
         self,

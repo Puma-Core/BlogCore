@@ -2,6 +2,9 @@ from typing import cast
 
 from django import forms
 from django.contrib.admin import TabularInline
+from django.contrib.admin.widgets import RelatedFieldWidgetWrapper
+
+from institutions.models import Certificate
 from profiles.models import (
     PublicProfileSocialNetwork,
     SocialNetworkInstance,
@@ -89,6 +92,59 @@ class PublicProfileSocialNetworkInline(TabularInline):
                 archived=False,
             )
         return formset
+
+
+class PublicProfileCertificateFormSet(forms.BaseInlineFormSet):
+    def add_fields(self, form, index):
+        super().add_fields(form, index)
+        # The profile in the URL, not the hidden input, owns new rows.
+        form.fields[self.fk.name].disabled = True
+        form.fields["id"].disabled = True
+
+    def clean(self):
+        if self.initial_form_count() or any(
+            self.data.get(form.add_prefix("id")) for form in self.forms
+        ):
+            raise forms.ValidationError("Only new certificates can be added here.")
+        super().clean()
+
+    def save_new(self, form, commit=True):
+        form.instance.is_self_reported = True
+        return super().save_new(form, commit=commit)
+
+
+class PublicProfileCertificateInline(TabularInline):
+    model = Certificate
+    fk_name = "person"
+    fields = ("institution", "title")
+    formset = PublicProfileCertificateFormSet
+    extra = 1
+    can_delete = False
+
+    def has_add_permission(self, request, obj=None):
+        user = request.user
+        return bool(
+            obj is not None and obj.pk is not None
+            and user.is_authenticated and user.is_active and user.is_staff
+            and obj.user_id == user.pk
+        )
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_view_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        field = super().formfield_for_dbfield(db_field, request, **kwargs)
+        if field is not None and db_field.name == "institution" and isinstance(
+            field.widget, RelatedFieldWidgetWrapper
+        ):
+            field.widget = field.widget.widget
+        return field
 
 
 class VariableInstanceInline(TabularInline):

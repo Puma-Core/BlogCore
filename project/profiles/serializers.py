@@ -1,5 +1,7 @@
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from institutions.models import Certificate
 from profiles.models import PublicProfile, SocialNetworkInstance
 
 
@@ -11,6 +13,23 @@ class SocialNetworkInstanceSerializer(serializers.ModelSerializer):
     class Meta:
         model = SocialNetworkInstance
         fields = ("name", "url", "icon_url")
+
+
+def public_certificates():
+    return (
+        Certificate.objects.exclude(title="")
+        .select_related("institution")
+        .order_by("pk")
+    )
+
+
+class PublicCertificateSerializer(serializers.ModelSerializer):
+    institution = serializers.CharField(source="institution.name", read_only=True)
+
+    class Meta:
+        model = Certificate
+        fields = ("title", "institution", "is_self_reported")
+        read_only_fields = fields
 
 
 class PublicProfileSerializer(serializers.ModelSerializer):
@@ -27,10 +46,12 @@ class PublicProfileSerializer(serializers.ModelSerializer):
             "photo_url",
             "fullname",
             "social_networks",
+            "certificates",
         )
 
     fullname = serializers.SerializerMethodField()
     social_networks = serializers.SerializerMethodField()
+    certificates = serializers.SerializerMethodField()
 
     def get_fullname(self, obj):
         return f"{obj.first_name} {obj.last_name}"
@@ -42,3 +63,12 @@ class PublicProfileSerializer(serializers.ModelSerializer):
             obj.social_networks,
             many=True,
         ).data
+
+    @extend_schema_field(PublicCertificateSerializer(many=True))
+    def get_certificates(self, obj):
+        if not obj.pk:
+            return []
+        certificates = getattr(obj, "public_certificates", None)
+        if certificates is None:
+            certificates = public_certificates().filter(person=obj)
+        return PublicCertificateSerializer(certificates, many=True).data

@@ -15,6 +15,8 @@ class Institution(models.Model):
 
 
 class Certificate(models.Model):
+    title = models.CharField(max_length=150)
+    is_self_reported = models.BooleanField(default=False, editable=False)
     institution = models.ForeignKey(
         Institution, on_delete=models.PROTECT, related_name="certificates"
     )

@@ -1,32 +1,20 @@
 import pytest
 from django.db.models import ProtectedError
 from django.urls import reverse
-from locations.models import Address, City, Country, Neighborhood, State
-
-from institutions.models import Institution
 
 
 @pytest.mark.django_db
 def test_admin_creates_multiple_certificates_for_an_institution_and_profile(
-    admin_client, admin_user, public_profile_factory
+    admin_client, admin_user, public_profile_factory, persisted_profile_factory,
+    certificate_institution,
 ):
     public_profile_factory(user=admin_user).save()
-    person = public_profile_factory(public_username="certificate-holder")
-    person.user.save()
-    person.save()
-    country = Country.objects.create(name="Argentina")
-    state = State.objects.create(name="Buenos Aires", country=country)
-    city = City.objects.create(name="La Plata", state=state)
-    neighborhood = Neighborhood.objects.create(name="Tolosa", city=city)
-    address = Address.objects.create(
-        street="Calle 50", number="123", neighborhood=neighborhood
-    )
-    institution = Institution.objects.create(
-        name="Museum", description="A museum", image="institutions/museum.jpg",
-        address=address,
-    )
+    person = persisted_profile_factory("certificate-holder")
+    institution = certificate_institution
     url = reverse("admin:institutions_certificate_add")
-    data = {"institution": institution.pk, "person": person.pk}
+    data = {"institution": institution.pk, "person": person.pk, "title": "Conservation"}
+    form = admin_client.get(url).context["adminform"].form
+    assert "is_self_reported" not in form.fields
 
     for missing in data:
         response = admin_client.post(url, data | {missing: ""})
@@ -38,7 +26,7 @@ def test_admin_creates_multiple_certificates_for_an_institution_and_profile(
         assert not person.certificates.exists()
 
     for _ in range(2):
-        response = admin_client.post(url, data)
+        response = admin_client.post(url, data | {"is_self_reported": "on"})
         assert response.status_code == 302
         assert response.url == reverse("admin:institutions_certificate_changelist")
 
@@ -46,6 +34,9 @@ def test_admin_creates_multiple_certificates_for_an_institution_and_profile(
     assert len(certificates) == 2
     assert [certificate.person for certificate in certificates] == [person, person]
     assert list(person.certificates.order_by("pk")) == certificates
+    assert [(item.title, item.is_self_reported) for item in certificates] == [
+        ("Conservation", False), ("Conservation", False),
+    ]
 
     for parent in (institution, person):
         with pytest.raises(ProtectedError):

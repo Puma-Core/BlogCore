@@ -1,7 +1,8 @@
 import pytest
-from django.urls import Resolver404, resolve
+from django.urls import Resolver404, resolve, reverse
 from rest_framework.test import APIRequestFactory
 
+from institutions.models import Certificate
 from profiles.models import PublicProfile
 from profiles.serializers import PublicProfileSerializer
 from profiles.views import PublicProfileViewSet
@@ -25,11 +26,13 @@ def test_public_profile_serializer_exposes_only_public_author_fields() -> None:
         "photo_url",
         "fullname",
         "social_networks",
+        "certificates",
     }
     assert serialized["public_username"] == "test-user"
     assert serialized["photo_url"] == "https://example.test/photo.jpg"
     assert serialized["fullname"] == "Test User"
     assert serialized["social_networks"] == []
+    assert serialized["certificates"] == []
 
 
 def test_public_profile_view_returns_author_details(mocker) -> None:
@@ -122,3 +125,38 @@ def test_author_endpoint_rejects_write_operations() -> None:
 
 def test_author_view_uses_public_username_lookup() -> None:
     assert PublicProfileViewSet.lookup_field == "public_username"
+
+
+def test_visitor_sees_empty_certificate_list(client, persisted_profile_factory):
+    profile = persisted_profile_factory("without-certificates")
+    response = client.get(reverse("author-detail", args=[profile.public_username]))
+
+    assert response.status_code == 200
+    assert response.json()["certificates"] == []
+
+
+def test_visitor_sees_only_titled_public_certificate_fields_in_stable_order(
+    client, persisted_profile_factory, certificate_institution,
+    django_assert_num_queries,
+):
+    profile = persisted_profile_factory("credential-holder")
+    other = persisted_profile_factory("another-holder")
+    Certificate.objects.create(person=profile, institution=certificate_institution)
+    for person, title, self_reported in (
+        (profile, "Zoology", True), (profile, "Applied Science", False),
+        (other, "Unrelated", True),
+    ):
+        Certificate.objects.create(
+            person=person, institution=certificate_institution,
+            title=title, is_self_reported=self_reported,
+        )
+
+    url = reverse("author-detail", args=[profile.public_username])
+    with django_assert_num_queries(3):
+        response = client.get(url)
+
+    assert response.status_code == 200
+    assert response.json()["certificates"] == [
+        {"title": "Zoology", "institution": certificate_institution.name, "is_self_reported": True},
+        {"title": "Applied Science", "institution": certificate_institution.name, "is_self_reported": False},
+    ]
