@@ -2,6 +2,7 @@ from django import forms
 from django.contrib import admin
 from django.http import HttpRequest
 
+from institutions.forms import study_level_suggestion_context
 from profiles.inlines import (
     PublicProfileCertificateInline,
     PublicProfileSocialNetworkInline,
@@ -53,6 +54,22 @@ class PublicProfileAdmin(admin.ModelAdmin):
             form_class.__init__(inner_self, *args, **inner_kwargs)
 
         return type("BoundPublicProfileForm", (form_class,), {"__init__": __init__})
+
+    def render_change_form(
+        self, request, context, add=False, change=False, form_url="", obj=None
+    ):
+        if any(
+            isinstance(inline.opts, PublicProfileCertificateInline)
+            and inline.has_add_permission
+            for inline in context["inline_admin_formsets"]
+        ):
+            context.update(study_level_suggestion_context())
+            if obj is not None:
+                context["issuer_certificates"] = (
+                    obj.certificates.filter(is_self_reported=False)
+                    .select_related("institution").order_by("pk")
+                )
+        return super().render_change_form(request, context, add, change, form_url, obj)
 
     def get_queryset(self, request: HttpRequest):
         if request is None or not getattr(request, "user").is_authenticated:

@@ -141,14 +141,16 @@ def test_visitor_sees_only_titled_public_certificate_fields_in_stable_order(
 ):
     profile = persisted_profile_factory("credential-holder")
     other = persisted_profile_factory("another-holder")
-    Certificate.objects.create(person=profile, institution=certificate_institution)
-    for person, title, self_reported in (
-        (profile, "Zoology", True), (profile, "Applied Science", False),
-        (other, "Unrelated", True),
+    Certificate.objects.create(
+        person=profile, institution=certificate_institution, study_level="Hidden level",
+    )
+    for person, title, self_reported, level in (
+        (profile, "Zoology", True, "Doctorate"), (profile, "Applied Science", False, ""),
+        (other, "Unrelated", True, "Other author's level"),
     ):
         Certificate.objects.create(
             person=person, institution=certificate_institution,
-            title=title, is_self_reported=self_reported,
+            title=title, is_self_reported=self_reported, study_level=level,
         )
 
     url = reverse("author-detail", args=[profile.public_username])
@@ -157,6 +159,12 @@ def test_visitor_sees_only_titled_public_certificate_fields_in_stable_order(
 
     assert response.status_code == 200
     assert response.json()["certificates"] == [
-        {"title": "Zoology", "institution": certificate_institution.name, "is_self_reported": True},
-        {"title": "Applied Science", "institution": certificate_institution.name, "is_self_reported": False},
+        {
+            "title": "Zoology", "institution": certificate_institution.name,
+            "is_self_reported": True, "link": "", "description": "", "study_level": "Doctorate",
+        },
+        {
+            "title": "Applied Science", "institution": certificate_institution.name,
+            "is_self_reported": False, "link": "", "description": "", "study_level": "",
+        },
     ]
