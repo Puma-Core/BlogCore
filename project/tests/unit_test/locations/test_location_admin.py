@@ -113,7 +113,7 @@ def test_admin_displays_error_and_does_not_save_missing_place(
 
     assert result.status_code == 200
     form = result.context["adminform"].form
-    assert form.errors["name"] == ["Lugar inventado no fue encontrado."]
+    assert form.errors["name"] == ["Lugar inventado was not found."]
     assert not Country.objects.exists()
 
 
@@ -125,7 +125,7 @@ def test_country_form_rejects_missing_or_partial_name(catalog_http, status):
     form = CountryAdminForm(data={"name": "Argen"})
 
     assert not form.is_valid()
-    assert form.errors["name"] == ["Argen no fue encontrado."]
+    assert form.errors["name"] == ["Argen was not found."]
 
 
 @pytest.mark.parametrize("failure", ["timeout", "rate_limit", "invalid_response"])
@@ -186,7 +186,7 @@ def test_state_form_requires_the_catalog_spelling_of_the_selected_country(
     form = StateAdminForm(data={"name": "La Rioja Province", "country": spain.pk})
 
     assert not form.is_valid()
-    assert form.errors["name"] == ["La Rioja Province no fue encontrado."]
+    assert form.errors["name"] == ["La Rioja Province was not found."]
 
 
 def test_admin_keeps_same_city_name_under_its_own_country(
@@ -313,7 +313,7 @@ def test_admin_shares_province_name_across_countries_with_catalog_suffix(
     )
     assert rejected.status_code == 200
     assert rejected.context["adminform"].form.errors["name"] == [
-        "La Rioja no fue encontrado."
+        "La Rioja was not found."
     ]
     assert not argentina.states.exists()
 

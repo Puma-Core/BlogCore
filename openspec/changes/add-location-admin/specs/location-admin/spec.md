@@ -26,7 +26,7 @@ The admin SHALL require a full country name and a full state name matched agains
 #### Scenario: Add a country or state with no matching catalog record
 
 - **WHEN** the entered country or state name has no exact match in the required geographic scope
-- **THEN** the admin displays `{place} no fue encontrado.` on the name field and does not save the place
+- **THEN** the admin displays `{place} was not found.` on the name field and does not save the place
 
 #### Scenario: The catalog cannot be consulted
 

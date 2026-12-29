@@ -33,7 +33,7 @@ class LocationAdminForm(forms.ModelForm):
             self.add_error(
                 "name",
                 forms.ValidationError(
-                    _("%(place)s no fue encontrado."),
+                    _("%(place)s was not found."),
                     code="place_not_found",
                     params={"place": name},
                 ),
@@ -42,7 +42,7 @@ class LocationAdminForm(forms.ModelForm):
             self.add_error(
                 "name",
                 forms.ValidationError(
-                    _("No se pudo consultar el catálogo de lugares. Intenta de nuevo."),
+                    _("The location catalog could not be consulted. Try again."),
                     code="catalog_unavailable",
                 ),
             )
