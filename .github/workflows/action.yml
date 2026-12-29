@@ -24,4 +24,6 @@ jobs:
         with:
           python-version: "3.14"
       - run: uv sync --frozen --all-groups
+      - name: Collect Django static files
+        run: uv run python project/manage.py collectstatic --noinput
       - run: uv run pytest --cov
