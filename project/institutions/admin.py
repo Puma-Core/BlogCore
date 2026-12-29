@@ -13,5 +13,6 @@ class InstitutionAdmin(admin.ModelAdmin):
 @admin.register(Certificate)
 class CertificateAdmin(admin.ModelAdmin):
     list_display = ("id", "institution", "person")
+    readonly_fields = ("is_self_reported",)
     list_select_related = ("institution", "person")
     search_fields = ("institution__name", "person__public_username")
