@@ -320,5 +320,225 @@
       "groups": [],
       "permissions": []
     }
+  },
+  {
+    "model": "locations.country",
+    "pk": 1,
+    "fields": {
+      "name": "Argentina"
+    }
+  },
+  {
+    "model": "locations.country",
+    "pk": 2,
+    "fields": {
+      "name": "Uruguay"
+    }
+  },
+  {
+    "model": "locations.country",
+    "pk": 3,
+    "fields": {
+      "name": "Spain"
+    }
+  },
+  {
+    "model": "locations.country",
+    "pk": 4,
+    "fields": {
+      "name": "Bolivia (Plurinational State of)"
+    }
+  },
+  {
+    "model": "locations.state",
+    "pk": 1,
+    "fields": {
+      "name": "Ciudad Autónoma de Buenos Aires",
+      "country": 1
+    }
+  },
+  {
+    "model": "locations.state",
+    "pk": 2,
+    "fields": {
+      "name": "Córdoba Province",
+      "country": 1
+    }
+  },
+  {
+    "model": "locations.state",
+    "pk": 3,
+    "fields": {
+      "name": "Santa Fe Province",
+      "country": 1
+    }
+  },
+  {
+    "model": "locations.state",
+    "pk": 4,
+    "fields": {
+      "name": "Departamento de Montevideo",
+      "country": 2
+    }
+  },
+  {
+    "model": "locations.state",
+    "pk": 5,
+    "fields": {
+      "name": "Andalusia",
+      "country": 3
+    }
+  },
+  {
+    "model": "locations.state",
+    "pk": 6,
+    "fields": {
+      "name": "Departamento de Santa Cruz",
+      "country": 4
+    }
+  },
+  {
+    "model": "locations.state",
+    "pk": 7,
+    "fields": {
+      "name": "La Rioja Province",
+      "country": 1
+    }
+  },
+  {
+    "model": "locations.state",
+    "pk": 8,
+    "fields": {
+      "name": "La Rioja",
+      "country": 3
+    }
+  },
+  {
+    "model": "locations.city",
+    "pk": 1,
+    "fields": {
+      "name": "Buenos Aires",
+      "state": 1
+    }
+  },
+  {
+    "model": "locations.city",
+    "pk": 2,
+    "fields": {
+      "name": "Córdoba",
+      "state": 2
+    }
+  },
+  {
+    "model": "locations.city",
+    "pk": 3,
+    "fields": {
+      "name": "Rosario",
+      "state": 3
+    }
+  },
+  {
+    "model": "locations.city",
+    "pk": 4,
+    "fields": {
+      "name": "Montevideo",
+      "state": 4
+    }
+  },
+  {
+    "model": "locations.city",
+    "pk": 5,
+    "fields": {
+      "name": "Córdoba",
+      "state": 5
+    }
+  },
+  {
+    "model": "locations.city",
+    "pk": 6,
+    "fields": {
+      "name": "Santa Cruz de la Sierra",
+      "state": 6
+    }
+  },
+  {
+    "model": "locations.city",
+    "pk": 7,
+    "fields": {
+      "name": "La Rioja",
+      "state": 7
+    }
+  },
+  {
+    "model": "locations.city",
+    "pk": 8,
+    "fields": {
+      "name": "Logroño",
+      "state": 8
+    }
+  },
+  {
+    "model": "locations.neighborhood",
+    "pk": 1,
+    "fields": {
+      "name": "Palermo",
+      "city": 1
+    }
+  },
+  {
+    "model": "locations.neighborhood",
+    "pk": 2,
+    "fields": {
+      "name": "Belgrano",
+      "city": 1
+    }
+  },
+  {
+    "model": "locations.neighborhood",
+    "pk": 3,
+    "fields": {
+      "name": "Caballito",
+      "city": 1
+    }
+  },
+  {
+    "model": "locations.neighborhood",
+    "pk": 4,
+    "fields": {
+      "name": "Alta Córdoba",
+      "city": 2
+    }
+  },
+  {
+    "model": "locations.neighborhood",
+    "pk": 5,
+    "fields": {
+      "name": "Pocitos",
+      "city": 4
+    }
+  },
+  {
+    "model": "locations.neighborhood",
+    "pk": 6,
+    "fields": {
+      "name": "Cordón",
+      "city": 4
+    }
+  },
+  {
+    "model": "locations.neighborhood",
+    "pk": 7,
+    "fields": {
+      "name": "Centro",
+      "city": 4
+    }
+  },
+  {
+    "model": "locations.neighborhood",
+    "pk": 8,
+    "fields": {
+      "name": "Parque Rodó",
+      "city": 4
+    }
   }
 ]
