@@ -8,11 +8,15 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
 
+from posts.certificates import public_certificates
 from posts.models import Post
 from posts.query_set import PostQuerySet
-from posts.serializers import PostDetailSerializer, PostListSerializer
+from posts.serializers import (
+    PostDetailSerializer,
+    PostListSerializer,
+    PublicCertificateSerializer,
+)
 from profiles.models import PublicProfile
-from profiles.serializers import PublicCertificateSerializer, public_certificates
 
 DEFAULT_LIST_ORDERING = ("-published_at", "-pk")
 LIST_ORDERINGS = (

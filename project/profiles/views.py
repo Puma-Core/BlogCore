@@ -3,8 +3,9 @@ from django.db.models import Prefetch
 from drf_spectacular.utils import extend_schema
 from rest_framework import mixins, viewsets
 
+from posts.certificates import public_certificates
 from profiles.models import PublicProfile
-from profiles.serializers import PublicProfileSerializer, public_certificates
+from profiles.serializers import PublicProfileSerializer
 
 
 @extend_schema(exclude=settings.ENVIRONMENT == 'production')

@@ -20,6 +20,6 @@ None.
 
 ## Impact
 
-- Affected code: `project/posts/views.py`, `project/app/router.py`.
+- Affected code: `project/posts/views.py`, `project/posts/certificates.py`, `project/posts/serializers.py`, `project/app/router.py`.
 - Affected tests: `project/tests/unit_test/profiles/views/test_public_certificate.py`.
 - Dependencies: no new dependencies.
