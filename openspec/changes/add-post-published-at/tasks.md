@@ -2,7 +2,7 @@
 
 ## 1. Persist published_at on posts
 
-- [x] 1.1 Add nullable `published_at` to `Post` and keep it equal to `created_at` when published and `NULL` when draft in `Post.save`.
+- [x] 1.1 Add nullable `published_at` to `Post`: `created_at` for posts created as published, the publish moment (`updated_at`) for drafts published later, and `NULL` while draft.
 - [x] 1.2 Add migration `0006_post_published_at` with the field and a backfill for existing published posts.
 - [x] 1.3 Add model and backfill tests for published, draft, draft → published and published → draft states.
 

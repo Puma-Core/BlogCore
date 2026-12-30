@@ -170,18 +170,26 @@ def test_draft_post_is_saved_without_published_at(
 
 
 @pytest.mark.django_db
-def test_publishing_a_draft_sets_published_at_to_created_at(
+def test_publishing_a_draft_sets_published_at_to_the_publish_moment(
     public_profile_factory, user_factory
 ) -> None:
+    from datetime import timedelta
+
+    from django.utils import timezone
+
     author = create_author(public_profile_factory, user_factory)
     post = Post(title="Draft post", content="Content", author=author, draft=True)
     post.save()
+    earlier = timezone.now() - timedelta(days=30)
+    Post.objects.filter(pk=post.pk).update(created_at=earlier, updated_at=earlier)
+    post.refresh_from_db()
 
     post.draft = False
     post.save()
     post.refresh_from_db()
 
-    assert post.published_at == post.created_at
+    assert post.published_at == post.updated_at
+    assert post.published_at > post.created_at
 
 
 @pytest.mark.django_db

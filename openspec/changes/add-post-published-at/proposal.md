@@ -4,7 +4,7 @@ The public author-post list should show the newest published articles first. Ord
 
 ## What Changes
 
-- Add a nullable `published_at` timestamp to `Post`: published posts store their `created_at` value, drafts store no `published_at`.
+- Add a nullable `published_at` timestamp to `Post`: posts created as published store their `created_at`, a draft published later stores the moment of the draft → published change, and drafts store no `published_at`.
 - Backfill existing posts through a data migration: published posts get `published_at = created_at`, drafts keep `published_at` empty.
 - Change the public author-post list default order to `published_at` descending (newest first) and accept `published_at` and `-published_at` in the `ordering` query parameter.
 
