@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.urls import include, path
-from posts.views import PublicProfilePostViewSet
-from profiles.views import PublicProfileCertificateViewSet, PublicProfileViewSet
+from posts.views import PublicProfileCertificateViewSet, PublicProfilePostViewSet
+from profiles.views import PublicProfileViewSet
 from rest_framework.routers import DefaultRouter
 
 

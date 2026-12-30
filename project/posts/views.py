@@ -3,7 +3,7 @@ from typing import cast
 from django.conf import settings
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema
-from rest_framework import viewsets
+from rest_framework import mixins, viewsets
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
@@ -12,6 +12,7 @@ from posts.models import Post
 from posts.query_set import PostQuerySet
 from posts.serializers import PostDetailSerializer, PostListSerializer
 from profiles.models import PublicProfile
+from profiles.serializers import PublicCertificateSerializer, public_certificates
 
 DEFAULT_LIST_ORDERING = ("-published_at", "-pk")
 LIST_ORDERINGS = (
@@ -63,3 +64,16 @@ class PublicProfilePostViewSet(viewsets.ReadOnlyModelViewSet):
         if self.action == "list":
             return PostListSerializer
         return PostDetailSerializer
+
+
+@extend_schema(exclude=settings.ENVIRONMENT == 'production')
+class PublicProfileCertificateViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
+    permission_classes = (AllowAny,)
+    serializer_class = PublicCertificateSerializer
+
+    def get_queryset(self):
+        author = get_object_or_404(
+            PublicProfile,
+            public_username=self.kwargs["public_username"],
+        )
+        return public_certificates().filter(person=author)

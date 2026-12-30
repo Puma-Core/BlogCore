@@ -3,7 +3,7 @@ from django.urls import Resolver404, resolve
 from rest_framework.test import APIRequestFactory
 
 from institutions.models import Certificate
-from profiles.views import PublicProfileCertificateViewSet
+from posts.views import PublicProfileCertificateViewSet
 
 
 list_view = PublicProfileCertificateViewSet.as_view({"get": "list"})
