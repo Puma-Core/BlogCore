@@ -12,6 +12,7 @@ class Post(models.Model):
     unique_name = models.SlugField(max_length=200, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    published_at = models.DateTimeField(null=True, blank=True)
     author = models.ForeignKey(
         "profiles.PublicProfile",
         on_delete=models.CASCADE,
@@ -30,8 +31,12 @@ class Post(models.Model):
 
     def save(self, *args: Any, **kwargs: Any) -> None:
         self.unique_name = slugify(self.title)
+        self.published_at = None if self.draft else self.created_at
         self.full_clean()
         super().save(*args, **kwargs)
+        if not self.draft and self.published_at != self.created_at:
+            self.published_at = self.created_at
+            Post.objects.filter(pk=self.pk).update(published_at=self.created_at)
 
     def __str__(self) -> str:
         return str(self.title)

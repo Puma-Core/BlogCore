@@ -13,8 +13,19 @@ from posts.query_set import PostQuerySet
 from posts.serializers import PostDetailSerializer, PostListSerializer
 from profiles.models import PublicProfile
 
-LIST_ORDERINGS = ("created_at", "-created_at", "title", "-title")
-ORDERING_ERROR = "Ordering must be one of: created_at, -created_at, title, -title."
+DEFAULT_LIST_ORDERING = ("-published_at", "-pk")
+LIST_ORDERINGS = (
+    "created_at",
+    "-created_at",
+    "title",
+    "-title",
+    "published_at",
+    "-published_at",
+)
+ORDERING_ERROR = (
+    "Ordering must be one of: created_at, -created_at, title, -title, "
+    "published_at, -published_at."
+)
 
 
 @extend_schema(exclude=settings.ENVIRONMENT == 'production')
@@ -36,17 +47,17 @@ class PublicProfilePostViewSet(viewsets.ReadOnlyModelViewSet):
             ).select_related("author"),
         )
         if self.action == "list":
-            return queryset.with_content_preview().order_by(self.get_ordering())
+            return queryset.with_content_preview().order_by(*self.get_ordering())
         return queryset
 
-    def get_ordering(self) -> str:
+    def get_ordering(self) -> tuple[str, ...]:
         request = cast(Request, self.request)
         ordering = request.query_params.get("ordering")
         if ordering is None:
-            return "pk"
+            return DEFAULT_LIST_ORDERING
         if ordering not in LIST_ORDERINGS:
             raise ValidationError({"ordering": ORDERING_ERROR})
-        return ordering
+        return (ordering,)
 
     def get_serializer_class(self):
         if self.action == "list":
