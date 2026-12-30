@@ -1,6 +1,6 @@
 from django.conf import settings
 from django.urls import include, path
-from posts.views import PublicProfilePostViewSet
+from posts.views import PublicProfileCertificateViewSet, PublicProfilePostViewSet
 from profiles.views import PublicProfileViewSet
 from rest_framework.routers import DefaultRouter
 
@@ -22,4 +22,9 @@ router.register(
     "authors/<str:public_username>/posts",
     PublicProfilePostViewSet,
     basename="author-post",
+)
+router.register(
+    "authors/<str:public_username>/certificates",
+    PublicProfileCertificateViewSet,
+    basename="author-certificate",
 )

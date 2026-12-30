@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from institutions.models import Certificate
 from posts.models import Post
 
 
@@ -42,3 +43,12 @@ class PostDetailSerializer(serializers.ModelSerializer):
 
     def get_author_full_name(self, obj):
         return f"{obj.author.first_name} {obj.author.last_name}"
+
+
+class PublicCertificateSerializer(serializers.ModelSerializer):
+    institution = serializers.CharField(source="institution.name", read_only=True)
+
+    class Meta:
+        model = Certificate
+        fields = ("title", "institution", "is_self_reported", "link", "description", "study_level")
+        read_only_fields = fields
