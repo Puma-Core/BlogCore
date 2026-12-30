@@ -1,0 +1,33 @@
+{% load i18n %}
+<div id="certificate-section">
+  {% include "admin/edit_inline/tabular.html" %}
+  {% if issuer_certificates %}
+    <section id="issuer-certificates" class="module" aria-labelledby="issuer-certificates-heading">
+      <h2 id="issuer-certificates-heading">{% translate "Institution-issued certificates" %}</h2>
+      <div class="wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{% translate "Title" %}</th>
+              <th scope="col">{% translate "Institution" %}</th>
+              <th scope="col">{% translate "Study level" %}</th>
+              <th scope="col">{% translate "Link" %}</th>
+              <th scope="col">{% translate "Description" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for certificate in issuer_certificates %}
+              <tr>
+                <th scope="row">{{ certificate.title|default:_("Untitled certificate") }}</th>
+                <td>{{ certificate.institution.name }}</td>
+                <td>{{ certificate.study_level|default:"—" }}</td>
+                <td>{{ certificate.link|default:"—" }}</td>
+                <td>{{ certificate.description|default:"—" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% endif %}
+</div>

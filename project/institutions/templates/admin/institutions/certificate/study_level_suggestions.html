@@ -1,0 +1,7 @@
+{% if study_level_list_id %}
+  <datalist id="{{ study_level_list_id }}">
+    {% for level in study_level_suggestions %}
+      <option value="{{ level }}"></option>
+    {% endfor %}
+  </datalist>
+{% endif %}
