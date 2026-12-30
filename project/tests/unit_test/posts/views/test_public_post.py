@@ -24,7 +24,9 @@ def create_persisted_profile(public_profile_factory, user_factory, **overrides):
 def create_published_post(author, *, title, content, created_at):
     post = Post(title=title, content=content, author=author, draft=False)
     post.save()
-    Post.objects.filter(pk=post.pk).update(created_at=created_at)
+    Post.objects.filter(pk=post.pk).update(
+        created_at=created_at, published_at=created_at
+    )
     post.refresh_from_db()
     return post
 
@@ -83,7 +85,7 @@ def test_anonymous_get_lists_only_the_requested_author_posts(
 
 
 @pytest.mark.django_db
-def test_list_keeps_pk_order_when_ordering_parameter_is_omitted(
+def test_list_defaults_to_published_at_descending(
     public_profile_factory, user_factory
 ) -> None:
     author = create_persisted_profile(
@@ -96,14 +98,14 @@ def test_list_keeps_pk_order_when_ordering_parameter_is_omitted(
     create_published_post(
         author,
         title="Zeta",
-        content="First stored post",
-        created_at=base + timedelta(days=1),
+        content="Earlier post",
+        created_at=base,
     )
     create_published_post(
         author,
         title="Alpha",
-        content="Second stored post",
-        created_at=base,
+        content="Later post",
+        created_at=base + timedelta(days=1),
     )
 
     response = list_view(
@@ -111,7 +113,7 @@ def test_list_keeps_pk_order_when_ordering_parameter_is_omitted(
     )
 
     assert response.status_code == 200
-    assert ordered_titles(response) == ["Zeta", "Alpha"]
+    assert ordered_titles(response) == ["Alpha", "Zeta"]
 
 
 @pytest.mark.django_db
@@ -122,6 +124,8 @@ def test_list_keeps_pk_order_when_ordering_parameter_is_omitted(
         ("-created_at", ["Bravo", "Charlie"]),
         ("title", ["Bravo", "Charlie"]),
         ("-title", ["Charlie", "Bravo"]),
+        ("published_at", ["Charlie", "Bravo"]),
+        ("-published_at", ["Bravo", "Charlie"]),
     ],
 )
 def test_list_orders_posts_according_to_the_ordering_parameter(
@@ -217,7 +221,7 @@ def test_invalid_ordering_returns_bad_request_without_posts(
 
     assert response.status_code == 400
     assert response.data == {
-        "ordering": "Ordering must be one of: created_at, -created_at, title, -title."
+        "ordering": "Ordering must be one of: created_at, -created_at, title, -title, published_at, -published_at."
     }
 
 
