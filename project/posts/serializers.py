@@ -52,3 +52,11 @@ class PublicCertificateSerializer(serializers.ModelSerializer):
         model = Certificate
         fields = ("title", "institution", "is_self_reported", "link", "description", "study_level")
         read_only_fields = fields
+
+
+class PublicCertificateListSerializer(PublicCertificateSerializer):
+    institution_image = serializers.ImageField(source="institution.image", read_only=True)
+
+    class Meta(PublicCertificateSerializer.Meta):
+        fields = (*PublicCertificateSerializer.Meta.fields, "institution_image")
+        read_only_fields = fields

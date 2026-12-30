@@ -6,11 +6,11 @@ Ofrecer a consumidores externos un listado público de solo lectura de los certi
 
 ### Requirement: Listado público de certificados por perfil
 
-El sistema SHALL exponer un recurso HTTP de solo lectura para listar los certificados públicos asociados a un `PublicProfile` identificado por su `public_username` en `GET /api/authors/<public_username>/certificates/`. Cada elemento SHALL incluir únicamente `title`, `institution`, `is_self_reported`, `link`, `description` y `study_level`. El listado SHALL excluir los certificados sin título y los certificados de otros perfiles, SHALL ordenarse por `pk` y SHALL usar la paginación por número de página por defecto.
+El sistema SHALL exponer un recurso HTTP de solo lectura para listar los certificados públicos asociados a un `PublicProfile` identificado por su `public_username` en `GET /api/authors/<public_username>/certificates/`. Cada elemento SHALL incluir únicamente `title`, `institution`, `is_self_reported`, `link`, `description`, `study_level` e `institution_image`. El campo `institution_image` SHALL contener la URL de la imagen del instituto asociado al certificado cuando esté disponible. El listado SHALL excluir los certificados sin título y los certificados de otros perfiles, SHALL ordenarse por `pk` y SHALL usar la paginación por número de página por defecto.
 
 #### Scenario: Se listan los certificados públicos de un perfil existente
 - **WHEN** un consumidor anónimo realiza una petición GET a `/api/authors/<public_username>/certificates/` para un perfil existente
-- **THEN** el sistema responde HTTP 200 con los certificados con título no vacío de ese perfil, cada uno con los seis campos públicos definidos
+- **THEN** el sistema responde HTTP 200 con los certificados con título no vacío de ese perfil, cada uno con los siete campos públicos definidos, incluida la URL de la imagen del instituto asociado cuando esté disponible
 
 #### Scenario: Se excluyen certificados sin título y de otros autores
 - **WHEN** un perfil tiene certificados con y sin título y otro perfil también tiene certificados
