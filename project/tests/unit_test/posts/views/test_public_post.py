@@ -1,5 +1,8 @@
+from datetime import timedelta
+
 import pytest
 from django.urls import Resolver404, resolve
+from django.utils import timezone
 from rest_framework.test import APIRequestFactory, force_authenticate
 
 from posts.models import Post
@@ -16,6 +19,18 @@ def create_persisted_profile(public_profile_factory, user_factory, **overrides):
     user.save()
     profile.save()
     return profile
+
+
+def create_published_post(author, *, title, content, created_at):
+    post = Post(title=title, content=content, author=author, draft=False)
+    post.save()
+    Post.objects.filter(pk=post.pk).update(created_at=created_at)
+    post.refresh_from_db()
+    return post
+
+
+def ordered_titles(response):
+    return [item["title"] for item in response.data["results"]]
 
 
 @pytest.mark.django_db
@@ -65,6 +80,145 @@ def test_anonymous_get_lists_only_the_requested_author_posts(
             "author_full_name": "Ada Lovelace",
         }
     ]
+
+
+@pytest.mark.django_db
+def test_list_keeps_pk_order_when_ordering_parameter_is_omitted(
+    public_profile_factory, user_factory
+) -> None:
+    author = create_persisted_profile(
+        public_profile_factory,
+        user_factory,
+        user_username="ada-user",
+        public_username="ada",
+    )
+    base = timezone.now()
+    create_published_post(
+        author,
+        title="Zeta",
+        content="First stored post",
+        created_at=base + timedelta(days=1),
+    )
+    create_published_post(
+        author,
+        title="Alpha",
+        content="Second stored post",
+        created_at=base,
+    )
+
+    response = list_view(
+        APIRequestFactory().get("/api/authors/ada/posts/"), public_username="ada"
+    )
+
+    assert response.status_code == 200
+    assert ordered_titles(response) == ["Zeta", "Alpha"]
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("ordering", "expected_titles"),
+    [
+        ("created_at", ["Charlie", "Bravo"]),
+        ("-created_at", ["Bravo", "Charlie"]),
+        ("title", ["Bravo", "Charlie"]),
+        ("-title", ["Charlie", "Bravo"]),
+    ],
+)
+def test_list_orders_posts_according_to_the_ordering_parameter(
+    ordering, expected_titles, public_profile_factory, user_factory
+) -> None:
+    author = create_persisted_profile(
+        public_profile_factory,
+        user_factory,
+        user_username="ada-user",
+        public_username="ada",
+    )
+    base = timezone.now()
+    create_published_post(
+        author,
+        title="Charlie",
+        content="Earlier post",
+        created_at=base,
+    )
+    create_published_post(
+        author,
+        title="Bravo",
+        content="Later post",
+        created_at=base + timedelta(days=1),
+    )
+
+    response = list_view(
+        APIRequestFactory().get(f"/api/authors/ada/posts/?ordering={ordering}"),
+        public_username="ada",
+    )
+
+    assert response.status_code == 200
+    assert ordered_titles(response) == expected_titles
+
+
+@pytest.mark.django_db
+def test_ordering_keeps_the_public_contract_fields(
+    public_profile_factory, user_factory
+) -> None:
+    author = create_persisted_profile(
+        public_profile_factory,
+        user_factory,
+        user_username="ada-user",
+        public_username="ada",
+        first_name="Ada",
+        last_name="Lovelace",
+    )
+    post = create_published_post(
+        author,
+        title="Analytical Engine",
+        content="b" * 300,
+        created_at=timezone.now(),
+    )
+
+    response = list_view(
+        APIRequestFactory().get("/api/authors/ada/posts/?ordering=title"),
+        public_username="ada",
+    )
+
+    assert response.status_code == 200
+    assert response.data["results"] == [
+        {
+            "unique_name": "analytical-engine",
+            "title": "Analytical Engine",
+            "content_preview": "b" * 256,
+            "created_at": post.created_at.isoformat().replace("+00:00", "Z"),
+            "author_full_name": "Ada Lovelace",
+        }
+    ]
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("ordering", ["created", "title,-created_at", "-pk", ""])
+def test_invalid_ordering_returns_bad_request_without_posts(
+    ordering, public_profile_factory, user_factory
+) -> None:
+    author = create_persisted_profile(
+        public_profile_factory,
+        user_factory,
+        user_username="ada-user",
+        public_username="ada",
+    )
+    create_published_post(
+        author,
+        title="Analytical Engine",
+        content="Visible",
+        created_at=timezone.now(),
+    )
+
+    response = list_view(
+        APIRequestFactory().get(f"/api/authors/ada/posts/?ordering={ordering}"),
+        public_username="ada",
+    )
+
+    assert response.status_code == 400
+    assert response.data == {
+        "ordering": "Ordering must be one of: created_at, -created_at, title, -title."
+    }
 
 
 @pytest.mark.django_db
