@@ -14,7 +14,7 @@ from posts.query_set import PostQuerySet
 from posts.serializers import (
     PostDetailSerializer,
     PostListSerializer,
-    PublicCertificateSerializer,
+    PublicCertificateListSerializer,
 )
 from profiles.models import PublicProfile
 
@@ -73,7 +73,7 @@ class PublicProfilePostViewSet(viewsets.ReadOnlyModelViewSet):
 @extend_schema(exclude=settings.ENVIRONMENT == 'production')
 class PublicProfileCertificateViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
     permission_classes = (AllowAny,)
-    serializer_class = PublicCertificateSerializer
+    serializer_class = PublicCertificateListSerializer
 
     def get_queryset(self):
         author = get_object_or_404(

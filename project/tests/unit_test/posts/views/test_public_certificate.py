@@ -40,10 +40,8 @@ def test_anonymous_get_lists_only_public_certificates_of_the_requested_profile(
     create_certificate(author, certificate_institution, title="")
     create_certificate(other_author, certificate_institution, title="Topology")
 
-    response = list_view(
-        APIRequestFactory().get("/api/authors/ada/certificates/"),
-        public_username="ada",
-    )
+    request = APIRequestFactory().get("/api/authors/ada/certificates/")
+    response = list_view(request, public_username="ada")
 
     assert response.status_code == 200
     assert response.data["count"] == 1
@@ -51,6 +49,7 @@ def test_anonymous_get_lists_only_public_certificates_of_the_requested_profile(
         {
             "title": "Analysis",
             "institution": "Example University",
+            "institution_image": request.build_absolute_uri(certificate_institution.image.url),
             "is_self_reported": False,
             "link": "https://example.test/analysis",
             "description": "Formal coursework",
